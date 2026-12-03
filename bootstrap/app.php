@@ -1,12 +1,15 @@
 <?php
 
+use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Support\SecurityHeadersPolicy;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Sentry\Laravel\Integration;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -34,6 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->prepend(SecurityHeadersMiddleware::class);
+
         $middleware->web(prepend: [
             \App\Http\Middleware\RequestCorrelationIdMiddleware::class,
             \App\Http\Middleware\ResponseBudgetMiddleware::class,
@@ -41,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ], append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
-        
+
         $middleware->alias([
             'locale' => \App\Http\Middleware\LocaleMiddleware::class,
             'permission' => \App\Http\Middleware\PermissionMiddleware::class,
@@ -69,18 +74,18 @@ return Application::configure(basePath: dirname(__DIR__))
                 default => null,
             };
 
-            if (!$settingKey) {
+            if (! $settingKey) {
                 return null;
             }
 
             try {
                 $pageId = \App\Models\Setting::query()->where('key', $settingKey)->value('value');
-                if (!$pageId) {
+                if (! $pageId) {
                     return null;
                 }
 
                 $page = \App\Models\Page::with(['headerOverride', 'footerOverride'])->find($pageId);
-                if (!$page) {
+                if (! $page) {
                     return null;
                 }
 
@@ -105,5 +110,9 @@ return Application::configure(basePath: dirname(__DIR__))
             } catch (\Throwable) {
                 return null;
             }
+        });
+
+        $exceptions->respond(function (Response $response): Response {
+            return app(SecurityHeadersPolicy::class)->apply($response, request());
         });
     })->create();

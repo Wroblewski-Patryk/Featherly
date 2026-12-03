@@ -37,11 +37,13 @@ class UpdateManager
         $status = $this->normalizeStatus($this->readSetting(self::STATUS_KEY));
         $driver = $this->resolveDriver($settings['preferred_update_driver']);
         $preflight = $driver->preflight($status, $settings);
-        $autoApplyEnvEnabled = (bool) config('updates.auto_apply_enabled', true);
+        $autoApplyEnvEnabled = (bool) config('updates.auto_apply_enabled', false);
         $driverSupportsApply = (bool) ($preflight['supports_apply'] ?? false);
 
         return [
             ...$status,
+            'installed_version' => (string) config('updates.current_version', '0.0.0'),
+            'manifest_configured' => filled(config('updates.manifest_url')),
             'effective_driver' => $driver->key(),
             'driver_label' => $driver->label(),
             'driver_configured' => $driver->isConfigured(),
@@ -56,6 +58,7 @@ class UpdateManager
             'preferred_update_driver' => $settings['preferred_update_driver'],
             'auto_apply_env_enabled' => $autoApplyEnvEnabled,
             'auto_apply_allowed' => $autoApplyEnvEnabled
+                && filled(config('updates.manifest_url'))
                 && $settings['auto_update_enabled']
                 && $driverSupportsApply
                 && (bool) ($preflight['ok'] ?? false)
@@ -595,7 +598,7 @@ class UpdateManager
             return 'The available release requires manual review before application.';
         }
 
-        if (!(bool) config('updates.auto_apply_enabled', true)) {
+        if (!(bool) config('updates.auto_apply_enabled', false)) {
             return 'Update application is disabled by environment configuration.';
         }
 

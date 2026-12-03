@@ -1,10 +1,12 @@
 <?php
 
+use App\Support\ReleaseVersion;
+
 return [
     'manifest_url' => env('FEATHERLY_UPDATE_MANIFEST_URL'),
     'default_channel' => env('FEATHERLY_UPDATE_CHANNEL', 'stable'),
-    'auto_apply_enabled' => (bool) env('FEATHERLY_AUTO_UPDATES_ENABLED', true),
-    'current_version' => env('APP_VERSION', '0.0.0'),
+    'auto_apply_enabled' => (bool) env('FEATHERLY_AUTO_UPDATES_ENABLED', false),
+    'current_version' => ReleaseVersion::resolve(dirname(__DIR__).'/VERSION', env('APP_VERSION')),
     'enable_fake_driver' => env('FEATHERLY_ENABLE_FAKE_UPDATE_DRIVER', false),
     'drivers' => [
         'coolify' => [

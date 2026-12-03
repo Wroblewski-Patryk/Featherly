@@ -20,6 +20,7 @@ class MediaController extends Controller
     private const DEFAULT_PER_PAGE = 40;
     private const MAX_PER_PAGE = 120;
     private const FILE_TYPES = ['all', 'document', 'image', 'audio', 'video'];
+    private const REJECTED_UPLOAD_MIME_TYPES = ['image/svg+xml'];
 
     /**
      * MIME types accepted after server-side content sniffing.
@@ -31,7 +32,6 @@ class MediaController extends Controller
         'image/png',
         'image/gif',
         'image/webp',
-        'image/svg+xml',
         'application/pdf',
         'video/mp4',
         'application/zip',
@@ -105,7 +105,12 @@ class MediaController extends Controller
             return $this->jsonSuccess($data, 'media.index_success');
         }
 
-        return Inertia::render('Admin/Media/Index', $data);
+        $previewId = $request->integer('preview');
+
+        return Inertia::render('Admin/Media/Index', [
+            ...$data,
+            'previewMedia' => $previewId > 0 ? Media::find($previewId) : null,
+        ]);
     }
 
     private function normalizeFileType(string $fileType): string
@@ -148,31 +153,40 @@ class MediaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'files.*' => ['required', 'file', 'mimes:jpeg,png,jpg,gif,svg,webp,pdf,mp4,zip', 'max:51200'],
+            'files' => ['required', 'array', 'min:1'],
+            'files.*' => [
+                'required',
+                'file',
+                'extensions:jpeg,png,jpg,gif,webp,pdf,mp4,zip',
+                'max:51200',
+            ],
             'alt_text' => ['nullable', 'string', 'max:255'],
             'folder_id' => ['nullable', 'exists:media_folders,id']
         ]);
 
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $this->validateUploadedFile($file);
-                $checksum = hash_file('sha256', $file->getRealPath()) ?: null;
-                $duplicateOfId = null;
-                if ($checksum !== null) {
-                    $duplicateOfId = Media::where('checksum', $checksum)->value('id');
-                }
-                $path = $file->store('media', 'public');
+        $uploadedFiles = $request->file('files');
 
-                Media::create([
-                    'path' => $path,
-                    'mime' => $file->getMimeType(),
-                    'size' => $file->getSize(),
-                    'checksum' => $checksum,
-                    'duplicate_of_id' => $duplicateOfId,
-                    'alt_text' => $request->alt_text,
-                    'folder_id' => $request->folder_id
-                ]);
+        foreach ($uploadedFiles as $file) {
+            $this->validateUploadedFile($file);
+        }
+
+        foreach ($uploadedFiles as $file) {
+            $checksum = hash_file('sha256', $file->getRealPath()) ?: null;
+            $duplicateOfId = null;
+            if ($checksum !== null) {
+                $duplicateOfId = Media::where('checksum', $checksum)->value('id');
             }
+            $path = $file->store('media', 'public');
+
+            Media::create([
+                'path' => $path,
+                'mime' => $file->getMimeType(),
+                'size' => $file->getSize(),
+                'checksum' => $checksum,
+                'duplicate_of_id' => $duplicateOfId,
+                'alt_text' => $request->alt_text,
+                'folder_id' => $request->folder_id
+            ]);
         }
 
         return redirect()->back()->with('success', 'media.upload_success');
@@ -187,7 +201,10 @@ class MediaController extends Controller
         }
 
         $detectedMimeType = (string) $file->getMimeType();
-        if (!in_array($detectedMimeType, $this->allowedUploadMimeTypes, true)) {
+        if (
+            in_array($detectedMimeType, self::REJECTED_UPLOAD_MIME_TYPES, true)
+            || !in_array($detectedMimeType, $this->allowedUploadMimeTypes, true)
+        ) {
             throw ValidationException::withMessages([
                 'files' => ['One of the uploaded files has an unsupported MIME type.'],
             ]);

@@ -1,0 +1,652 @@
+{
+    "policy_version": "stored-html-v1",
+    "security_oracle": "parsed_dom",
+    "raw_substring_checks": "diagnostic_only",
+    "policy": {
+        "allowed_elements": [
+            "a",
+            "b",
+            "blockquote",
+            "br",
+            "code",
+            "div",
+            "em",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "hr",
+            "i",
+            "li",
+            "ol",
+            "p",
+            "pre",
+            "s",
+            "span",
+            "strong",
+            "sub",
+            "sup",
+            "u",
+            "ul"
+        ],
+        "allowed_input_attributes": {
+            "a": ["href", "title", "target"]
+        },
+        "generated_attributes": {
+            "a[target=_blank]": {
+                "rel": "noopener noreferrer"
+            }
+        },
+        "passive_unwrap_elements": [
+            "article",
+            "aside",
+            "footer",
+            "header",
+            "main",
+            "nav",
+            "section"
+        ],
+        "drop_subtree_elements": [
+            "applet",
+            "audio",
+            "base",
+            "button",
+            "canvas",
+            "embed",
+            "fieldset",
+            "foreignobject",
+            "form",
+            "frame",
+            "frameset",
+            "iframe",
+            "img",
+            "input",
+            "link",
+            "math",
+            "meta",
+            "noscript",
+            "object",
+            "optgroup",
+            "option",
+            "portal",
+            "script",
+            "select",
+            "slot",
+            "source",
+            "style",
+            "svg",
+            "template",
+            "textarea",
+            "track",
+            "video"
+        ],
+        "unknown_element_action": "drop_subtree",
+        "allowed_href_forms": [
+            "http",
+            "https",
+            "mailto",
+            "tel",
+            "root_relative",
+            "path_relative",
+            "query_only",
+            "fragment_only"
+        ],
+        "http_https_require_authority_and_host": true,
+        "dompurify": {
+            "use_profiles": false,
+            "allow_data_attr": false,
+            "allow_aria_attr": false,
+            "keep_content": false,
+            "attribute_scope": "tag_aware_uponSanitizeAttribute",
+            "namespace": "html"
+        },
+        "rejected_url_code_points": {
+            "bidi": ["U+202A-U+202E", "U+2066-U+2069"],
+            "unicode_white_space": [
+                "U+0009-U+000D",
+                "U+0020",
+                "U+0085",
+                "U+00A0",
+                "U+1680",
+                "U+2000-U+200A",
+                "U+2028",
+                "U+2029",
+                "U+202F",
+                "U+205F",
+                "U+3000"
+            ],
+            "zero_width_no_break_space": "U+FEFF",
+            "inspection_points": [
+                "raw_url",
+                "each_percent_decode_pass",
+                "user",
+                "pass",
+                "host",
+                "path",
+                "query",
+                "fragment"
+            ]
+        }
+    },
+    "html_cases": [
+        {
+            "id": "valid-rich-text",
+            "input": "<p><strong>Safe</strong> <a href=\"/docs\">docs</a></p>",
+            "expected_dom_html": "<p><strong>Safe</strong> <a href=\"/docs\">docs</a></p>"
+        },
+        {
+            "id": "valid-http-link",
+            "input": "<a href=\"http://example.com/path\">http</a>",
+            "expected_dom_html": "<a href=\"http://example.com/path\">http</a>"
+        },
+        {
+            "id": "valid-https-link",
+            "input": "<a href=\"https://example.com/path\">https</a>",
+            "expected_dom_html": "<a href=\"https://example.com/path\">https</a>"
+        },
+        {
+            "id": "valid-mailto-link",
+            "input": "<a href=\"mailto:editor@example.com\">mail</a>",
+            "expected_dom_html": "<a href=\"mailto:editor@example.com\">mail</a>"
+        },
+        {
+            "id": "valid-tel-link",
+            "input": "<a href=\"tel:+48123456789\">phone</a>",
+            "expected_dom_html": "<a href=\"tel:+48123456789\">phone</a>"
+        },
+        {
+            "id": "valid-path-relative-link",
+            "input": "<a href=\"docs/page\">path</a>",
+            "expected_dom_html": "<a href=\"docs/page\">path</a>"
+        },
+        {
+            "id": "valid-query-link",
+            "input": "<a href=\"?page=2\">query</a>",
+            "expected_dom_html": "<a href=\"?page=2\">query</a>"
+        },
+        {
+            "id": "valid-fragment-link",
+            "input": "<a href=\"#details\">fragment</a>",
+            "expected_dom_html": "<a href=\"#details\">fragment</a>"
+        },
+        {
+            "id": "opaque-http-url",
+            "input": "<a href=\"http:foo\">opaque http</a>",
+            "expected_dom_html": "<a>opaque http</a>"
+        },
+        {
+            "id": "opaque-https-url",
+            "input": "<a href=\"https:foo\">opaque https</a>",
+            "expected_dom_html": "<a>opaque https</a>"
+        },
+        {
+            "id": "nested-colon-http-url",
+            "input": "<a href=\"http:javascript:alert(1)\">nested http</a>",
+            "expected_dom_html": "<a>nested http</a>"
+        },
+        {
+            "id": "nested-colon-https-url",
+            "input": "<a href=\"https:javascript:alert(1)\">nested https</a>",
+            "expected_dom_html": "<a>nested https</a>"
+        },
+        {
+            "id": "single-slash-http-url",
+            "input": "<a href=\"http:/example.com/path\">single slash http</a>",
+            "expected_dom_html": "<a>single slash http</a>"
+        },
+        {
+            "id": "single-slash-https-url",
+            "input": "<a href=\"https:/example.com/path\">single slash https</a>",
+            "expected_dom_html": "<a>single slash https</a>"
+        },
+        {
+            "id": "missing-host-http-url",
+            "input": "<a href=\"http:///path\">missing host http</a>",
+            "expected_dom_html": "<a>missing host http</a>"
+        },
+        {
+            "id": "missing-host-https-url",
+            "input": "<a href=\"https:///path\">missing host https</a>",
+            "expected_dom_html": "<a>missing host https</a>"
+        },
+        {
+            "id": "script-and-style-subtrees",
+            "input": "<p>safe</p><script><p>script child</p></script><style>body{display:none}</style>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "event-handler",
+            "input": "<p onclick=\"alert(1)\">Text</p>",
+            "expected_dom_html": "<p>Text</p>"
+        },
+        {
+            "id": "anchor-attributes-on-non-anchor",
+            "input": "<p href=\"/x\" title=\"x\" target=\"_blank\">Text</p>",
+            "expected_dom_html": "<p>Text</p>"
+        },
+        {
+            "id": "javascript-url",
+            "input": "<a href=\"JaVaScRiPt:alert(1)\">bad</a>",
+            "expected_dom_html": "<a>bad</a>"
+        },
+        {
+            "id": "data-url",
+            "input": "<a href=\"data:text/html,&lt;script&gt;alert(1)&lt;/script&gt;\">data</a>",
+            "expected_dom_html": "<a>data</a>"
+        },
+        {
+            "id": "protocol-relative-url",
+            "input": "<a href=\"//evil.example/path\">network path</a>",
+            "expected_dom_html": "<a>network path</a>"
+        },
+        {
+            "id": "entity-encoded-url",
+            "input": "<a href=\"jav&#x61;script:alert(1)\">entity</a>",
+            "expected_dom_html": "<a>entity</a>"
+        },
+        {
+            "id": "percent-encoded-url",
+            "input": "<a href=\"%6a%61%76%61%73%63%72%69%70%74:alert(1)\">percent</a>",
+            "expected_dom_html": "<a>percent</a>"
+        },
+        {
+            "id": "repeated-percent-encoded-url",
+            "input": "<a href=\"%256a%2561%2576%2561%2573%2563%2572%2569%2570%2574:alert(1)\">repeat</a>",
+            "expected_dom_html": "<a>repeat</a>"
+        },
+        {
+            "id": "leading-whitespace-url",
+            "input": "<a href=\"  javascript:alert(1)\">leading</a>",
+            "expected_dom_html": "<a>leading</a>"
+        },
+        {
+            "id": "trailing-whitespace-url",
+            "input": "<a href=\"javascript:alert(1)  \">trailing</a>",
+            "expected_dom_html": "<a>trailing</a>"
+        },
+        {
+            "id": "interstitial-whitespace-url",
+            "input": "<a href=\"java script:alert(1)\">interstitial</a>",
+            "expected_dom_html": "<a>interstitial</a>"
+        },
+        {
+            "id": "control-character-url",
+            "input": "<a href=\"java&#x0A;script:alert(1)\">control</a>",
+            "expected_dom_html": "<a>control</a>"
+        },
+        {
+            "id": "percent-encoded-u0009-whitespace-url",
+            "input": "<a href=\"https://example.com/%09path\">u0009 encoded</a>",
+            "expected_dom_html": "<a>u0009 encoded</a>"
+        },
+        {
+            "id": "repeated-percent-encoded-u0009-whitespace-url",
+            "input": "<a href=\"https://example.com/%2509path\">u0009 repeated</a>",
+            "expected_dom_html": "<a>u0009 repeated</a>"
+        },
+        {
+            "id": "percent-encoded-u000a-whitespace-url",
+            "input": "<a href=\"https://example.com/%0Apath\">u000a encoded</a>",
+            "expected_dom_html": "<a>u000a encoded</a>"
+        },
+        {
+            "id": "repeated-percent-encoded-u000a-whitespace-url",
+            "input": "<a href=\"https://example.com/%250Apath\">u000a repeated</a>",
+            "expected_dom_html": "<a>u000a repeated</a>"
+        },
+        {
+            "id": "percent-encoded-u000b-whitespace-url",
+            "input": "<a href=\"https://example.com/%0Bpath\">u000b encoded</a>",
+            "expected_dom_html": "<a>u000b encoded</a>"
+        },
+        {
+            "id": "repeated-percent-encoded-u000b-whitespace-url",
+            "input": "<a href=\"https://example.com/%250Bpath\">u000b repeated</a>",
+            "expected_dom_html": "<a>u000b repeated</a>"
+        },
+        {
+            "id": "percent-encoded-u000c-whitespace-url",
+            "input": "<a href=\"https://example.com/%0Cpath\">u000c encoded</a>",
+            "expected_dom_html": "<a>u000c encoded</a>"
+        },
+        {
+            "id": "repeated-percent-encoded-u000c-whitespace-url",
+            "input": "<a href=\"https://example.com/%250Cpath\">u000c repeated</a>",
+            "expected_dom_html": "<a>u000c repeated</a>"
+        },
+        {
+            "id": "percent-encoded-u000d-whitespace-url",
+            "input": "<a href=\"https://example.com/%0Dpath\">u000d encoded</a>",
+            "expected_dom_html": "<a>u000d encoded</a>"
+        },
+        {
+            "id": "repeated-percent-encoded-u000d-whitespace-url",
+            "input": "<a href=\"https://example.com/%250Dpath\">u000d repeated</a>",
+            "expected_dom_html": "<a>u000d repeated</a>"
+        },
+        {
+            "id": "raw-bidi-url",
+            "input": "<a href=\"https://example.com/\u202Eevil\">bidi raw</a>",
+            "expected_dom_html": "<a>bidi raw</a>"
+        },
+        {
+            "id": "percent-encoded-bidi-url",
+            "input": "<a href=\"https://example.com/%E2%80%AEevil\">bidi encoded</a>",
+            "expected_dom_html": "<a>bidi encoded</a>"
+        },
+        {
+            "id": "repeated-percent-encoded-bidi-url",
+            "input": "<a href=\"https://example.com/%25E2%2580%25AEevil\">bidi repeated</a>",
+            "expected_dom_html": "<a>bidi repeated</a>"
+        },
+        {
+            "id": "raw-nbsp-url",
+            "input": "<a href=\"https://example\u00A0.com\">nbsp raw</a>",
+            "expected_dom_html": "<a>nbsp raw</a>"
+        },
+        {
+            "id": "percent-encoded-nbsp-url",
+            "input": "<a href=\"https://example%C2%A0.com\">nbsp encoded</a>",
+            "expected_dom_html": "<a>nbsp encoded</a>"
+        },
+        {
+            "id": "raw-feff-url",
+            "input": "<a href=\"https://example.com/\uFEFFpath\">feff raw</a>",
+            "expected_dom_html": "<a>feff raw</a>"
+        },
+        {
+            "id": "percent-encoded-feff-url",
+            "input": "<a href=\"https://example.com/%EF%BB%BFpath\">feff encoded</a>",
+            "expected_dom_html": "<a>feff encoded</a>"
+        },
+        {
+            "id": "raw-u2003-whitespace-url",
+            "input": "<a href=\"https://example.com/\u2003path\">u2003 raw</a>",
+            "expected_dom_html": "<a>u2003 raw</a>"
+        },
+        {
+            "id": "percent-encoded-u2003-whitespace-url",
+            "input": "<a href=\"https://example.com/%E2%80%83path\">u2003 encoded</a>",
+            "expected_dom_html": "<a>u2003 encoded</a>"
+        },
+        {
+            "id": "style-attribute",
+            "input": "<p style=\"background:url(javascript:alert(1))\">safe</p>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "svg-payload",
+            "input": "<svg><a href=\"javascript:alert(1)\"><text>bad</text></a></svg><p>safe</p>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "nested-foreign-content",
+            "input": "<section><p>kept</p><svg><foreignObject><div><img src=x onerror=alert(1)></div></foreignObject></svg></section>",
+            "expected_dom_html": "<p>kept</p>"
+        },
+        {
+            "id": "namespace-variant",
+            "input": "<p>safe</p><x:svg xmlns:x=\"http://www.w3.org/2000/svg\"><x:script>alert(1)</x:script></x:svg>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "mathml-payload",
+            "input": "<math><mtext><img src=x onerror=alert(1)></mtext></math><p>safe</p>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "malformed-markup",
+            "input": "<p>safe<scr<script>ipt>alert(1)</scr</script>ipt></p>",
+            "expected_dom": {
+                "text_contains": ["safe"],
+                "absent_elements": ["script"]
+            }
+        },
+        {
+            "id": "dom-clobbering-and-form",
+            "input": "<form id=\"attributes\" name=\"body\"><input name=\"action\"></form><p id=\"x\">safe</p>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "passive-wrapper-unwrapped",
+            "input": "<section data-x=\"bad\"><p>kept</p></section>",
+            "expected_dom_html": "<p>kept</p>"
+        },
+        {
+            "id": "unknown-element-subtree-dropped",
+            "input": "<x-widget><p>must disappear</p></x-widget><p>safe</p>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "dompurify-final-pass-drops-unknown-subtree",
+            "client_stage": "final_dompurify_guard",
+            "input": "<x-widget><p>must disappear</p></x-widget>",
+            "expected_dom_html": ""
+        },
+        {
+            "id": "active-element-subtree-dropped",
+            "input": "<iframe><p>must disappear</p></iframe><p>safe</p>",
+            "expected_dom_html": "<p>safe</p>"
+        },
+        {
+            "id": "blank-target-rel-generated",
+            "input": "<a href=\"https://example.com\" target=\"_blank\">external</a>",
+            "expected_dom_html": "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener noreferrer\">external</a>"
+        },
+        {
+            "id": "attacker-rel-normalized",
+            "input": "<a href=\"https://example.com\" target=\"_blank\" rel=\"opener external nofollow\">external</a>",
+            "expected_dom_html": "<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener noreferrer\">external</a>"
+        },
+        {
+            "id": "invalid-target-and-rel-removed",
+            "input": "<a href=\"/safe\" target=\"_top\" rel=\"opener\">safe</a>",
+            "expected_dom_html": "<a href=\"/safe\">safe</a>"
+        }
+    ],
+    "tree_cases": [
+        {
+            "id": "nested-localized-tree",
+            "applies_to_roots": [
+                "Page",
+                "Post",
+                "Project",
+                "Template",
+                "ComposedBlock"
+            ],
+            "input": [
+                {
+                    "type": "container",
+                    "children": [
+                        {
+                            "type": "paragraph",
+                            "content": {
+                                "text": {
+                                    "en": "<p onclick=\"alert(1)\">English</p>",
+                                    "pl": "<p><strong>Polski</strong></p>"
+                                }
+                            }
+                        },
+                        {
+                            "type": "custom_code",
+                            "content": {
+                                "html": {
+                                    "en": "<section><p>Custom</p></section>",
+                                    "pl": "<svg><script>alert(1)</script></svg><p>Bezpieczne</p>"
+                                },
+                                "js": ""
+                            }
+                        }
+                    ]
+                }
+            ],
+            "expected_fields": {
+                "0.children.0.content.text.en": "<p>English</p>",
+                "0.children.0.content.text.pl": "<p><strong>Polski</strong></p>",
+                "0.children.1.content.html.en": "<p>Custom</p>",
+                "0.children.1.content.html.pl": "<p>Bezpieczne</p>"
+            }
+        },
+        {
+            "id": "invalid-html-field-type",
+            "applies_to_roots": [
+                "Page",
+                "Post",
+                "Project",
+                "Template",
+                "ComposedBlock"
+            ],
+            "input": [
+                {
+                    "type": "paragraph",
+                    "content": {
+                        "text": ["not", "a", "string"]
+                    }
+                }
+            ],
+            "expected_error": {
+                "code": "stored_html_invalid_type",
+                "path": "0.content.text"
+            }
+        },
+        {
+            "id": "non-empty-custom-js",
+            "applies_to_roots": [
+                "Page",
+                "Post",
+                "Project",
+                "Template",
+                "ComposedBlock"
+            ],
+            "input": [
+                {
+                    "type": "custom_code",
+                    "content": {
+                        "html": "<p>safe</p>",
+                        "js": "alert(1)"
+                    }
+                }
+            ],
+            "expected_error": {
+                "code": "stored_html_executable_js_forbidden",
+                "path": "0.content.js"
+            }
+        },
+        {
+            "id": "legacy-reference-resolution",
+            "applies_to_roots": ["Template", "ComposedBlock"],
+            "input_html": "<p onclick=\"alert(1)\">Resolved</p><script>alert(2)</script>",
+            "expected_resolved_dom_html": "<p>Resolved</p>",
+            "required_boundaries": [
+                "BlockContentService.resolveReferences",
+                "HandleInertiaRequests.composed_blocks_library",
+                "browser_v_html"
+            ]
+        },
+        {
+            "id": "legacy-revision-restore",
+            "applies_to_roots": [
+                "Page",
+                "Post",
+                "Project",
+                "Template",
+                "ComposedBlock"
+            ],
+            "input_html": "<section><p onmouseover=\"alert(1)\">Restored</p></section>",
+            "expected_persisted_dom_html": "<p>Restored</p>",
+            "required_boundary": "before_restore_write"
+        },
+        {
+            "id": "legacy-headless-export-tree",
+            "applies_to_roots": ["Page", "Post", "Project"],
+            "input": [
+                {
+                    "type": "paragraph",
+                    "content": {
+                        "text": "<p onclick=\"alert(1)\">Exported</p><script>alert(2)</script>"
+                    }
+                }
+            ],
+            "expected_exported_fields": {
+                "0.content.text": "<p>Exported</p>"
+            },
+            "required_boundary": "ContentExportController.before_json_serialization"
+        }
+    ],
+    "persistence_roots": [
+        {
+            "model": "Page",
+            "write_path": "AdminContentPersistenceService",
+            "revision_required": true,
+            "legacy_backfill_required": true,
+            "headless_exported": true
+        },
+        {
+            "model": "Post",
+            "write_path": "AdminContentPersistenceService",
+            "revision_required": true,
+            "legacy_backfill_required": true,
+            "headless_exported": true
+        },
+        {
+            "model": "Project",
+            "write_path": "AdminContentPersistenceService",
+            "revision_required": true,
+            "legacy_backfill_required": true,
+            "headless_exported": true
+        },
+        {
+            "model": "Template",
+            "write_path": "Admin.TemplateController",
+            "revision_required": true,
+            "legacy_backfill_required": true,
+            "headless_exported": false
+        },
+        {
+            "model": "ComposedBlock",
+            "write_path": "Admin.ComposedBlockController",
+            "revision_required": true,
+            "legacy_backfill_required": true,
+            "headless_exported": false
+        }
+    ],
+    "property_assertions": [
+        {
+            "id": "sanitizer-idempotence",
+            "applies_to": "every successful html_cases and tree_cases result",
+            "assertion": "sanitize(sanitize(input)) is structurally equivalent to sanitize(input)"
+        },
+        {
+            "id": "server-client-parity",
+            "applies_to": "every html_cases result",
+            "assertion": "server and client final parsed DOM structures are equivalent"
+        }
+    ],
+    "runtime_contracts": [
+        {
+            "id": "client-without-dom",
+            "input": "<p>must not pass through</p>",
+            "runtime": "client_without_dom",
+            "expected_html": ""
+        },
+        {
+            "id": "headless-legacy-content",
+            "runtime": "server_without_browser_dom",
+            "fixtures": [
+                "legacy-headless-export-tree",
+                "nested-localized-tree"
+            ],
+            "required_test_files": [
+                "tests/Feature/HeadlessContentExportTokenScopeTest.php",
+                "tests/Feature/Admin/ContentExportEndpointTest.php"
+            ],
+            "required_assertions": [
+                "headless:read scope is still required",
+                "success.export.type/status/locale/items/meta/links envelope is unchanged",
+                "legacy Page/Post/Project HTML is sanitized before JSON serialization"
+            ]
+        }
+    ]
+}

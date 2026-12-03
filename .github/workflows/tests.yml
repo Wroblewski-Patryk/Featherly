@@ -2,18 +2,91 @@ name: Tests
 
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/featherly-beta2-ci]
 
 permissions:
   contents: read
 
 jobs:
+  postgres-release-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: featherly_test_smoke
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d featherly_test_smoke"
+          --health-interval 3s --health-timeout 3s --health-retries 12
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: featherly_test_smoke
+      DB_USERNAME: postgres
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pdo_pgsql
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: php artisan migrate --force --no-interaction
+      - run: php artisan ops:health-check
+
+  candidate-archive:
+    if: github.event_name == 'push' && github.ref_name == 'codex/featherly-beta2-ci'
+    name: Candidate release archive
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build frontend and install production dependencies
+        run: |
+          npm ci
+          npm run build
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+      - name: Package and verify this commit
+        run: |
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          git tag "$tag" "$GITHUB_SHA"
+          php scripts/release/build-archive.php "$tag" "$RUNNER_TEMP/featherly-release"
+          cd "$RUNNER_TEMP/featherly-release"
+          test "$(jq -r .commit build-metadata.json)" = "$GITHUB_SHA"
+          echo "$(jq -r .sha256 build-metadata.json)  $(jq -r .archive build-metadata.json)" | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: featherly-beta-candidate
+          path: ${{ runner.temp }}/featherly-release
+          if-no-files-found: error
+          retention-days: 7
+
   php-tests:
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: true
       matrix:
-        php: [8.2, 8.3, 8.4]
+        php: ['8.3', '8.4']
 
     name: PHP Tests (${{ matrix.php }})
 
@@ -93,11 +166,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install NPM dependencies
         run: npm ci
 
+      - name: Run frontend contract tests
+        run: node --test tests/js/*.test.mjs
       - name: Build frontend assets
         run: npm run build
 
@@ -123,7 +198,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install NPM dependencies
         run: npm ci
@@ -158,7 +233,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install NPM dependencies
         run: npm ci

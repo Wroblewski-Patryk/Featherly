@@ -9,17 +9,20 @@ use App\Models\Taxonomy;
 use App\Models\Template;
 use App\Rules\UniqueLocalizedSlug;
 use App\Services\BlockBuilder\ModuleBlockRegistry;
+use App\Services\StoredHtmlSanitizer;
 use App\Support\AuditLogger;
 use App\Support\CanonicalUrlNormalizer;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 abstract class BaseAdminContentController extends Controller
 {
+    public function __construct(protected readonly StoredHtmlSanitizer $storedHtmlSanitizer) {}
+
     /**
      * The model class name.
      */
@@ -60,11 +63,12 @@ abstract class BaseAdminContentController extends Controller
         if ($request->has('sort') && $request->has('direction')) {
             $sort = $request->sort;
             if (in_array($sort, ['title', 'slug'])) {
-                if ($sort === 'slug' && !$this->useSlug) {
+                if ($sort === 'slug' && ! $this->useSlug) {
                     $query->latest();
+
                     return $query;
                 }
-                $sort .= '->' . $locale;
+                $sort .= '->'.$locale;
             }
             $query->orderBy($sort, $request->direction);
         } else {
@@ -118,7 +122,7 @@ abstract class BaseAdminContentController extends Controller
      */
     protected function syncTaxonomies($model, Request $request)
     {
-        if (!$this->useTaxonomies || !method_exists($model, 'taxonomies')) {
+        if (! $this->useTaxonomies || ! method_exists($model, 'taxonomies')) {
             return;
         }
         if ($request->has('taxonomies')) {
@@ -133,7 +137,7 @@ abstract class BaseAdminContentController extends Controller
     {
         if ($model->content) {
             $model->revisions()->create([
-                'content' => $model->content,
+                'content' => $this->storedHtmlSanitizer->sanitizeTreeForWrite($model->content),
                 'user_id' => auth()->id(),
             ]);
         }
@@ -147,13 +151,13 @@ abstract class BaseAdminContentController extends Controller
         $sameModel = $revision->revisionable_type === $model::class
             && (int) $revision->revisionable_id === (int) $model->getKey();
 
-        if (!$sameModel) {
+        if (! $sameModel) {
             abort(404);
         }
 
         $this->assertOptimisticLock($model, $request);
 
-        $restoredContent = $revision->content;
+        $restoredContent = $this->storedHtmlSanitizer->sanitizeTreeForWrite($revision->content);
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($model, $restoredContent) {
             // Keep a backup snapshot of current content before applying restore.
@@ -199,12 +203,12 @@ abstract class BaseAdminContentController extends Controller
     protected function assertOptimisticLock(Model $model, Request $request): void
     {
         $lock = $request->input('optimistic_lock');
-        if (!$lock) {
+        if (! $lock) {
             return;
         }
 
         $updatedAt = $model->getAttribute('updated_at');
-        if (!$updatedAt instanceof Carbon) {
+        if (! $updatedAt instanceof Carbon) {
             return;
         }
 
@@ -236,7 +240,7 @@ abstract class BaseAdminContentController extends Controller
             $rules['slug.*'] = [
                 'nullable',
                 'string',
-                new UniqueLocalizedSlug($this->modelClass, $model?->id)
+                new UniqueLocalizedSlug($this->modelClass, $model?->id),
             ];
         }
 
@@ -269,7 +273,7 @@ abstract class BaseAdminContentController extends Controller
      */
     protected function normalizeCanonicalUrlPayload(Request $request): void
     {
-        if (!$request->has('canonical_url')) {
+        if (! $request->has('canonical_url')) {
             return;
         }
 
@@ -308,6 +312,7 @@ abstract class BaseAdminContentController extends Controller
             foreach ($models as $model) {
                 if ($action === 'delete') {
                     $model->delete();
+
                     continue;
                 }
 

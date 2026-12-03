@@ -1,7 +1,7 @@
 ﻿# Tech Stack
 
 ## Languages and Frameworks
-- PHP 8.2+
+- PHP 8.3+
 - Laravel 12
 - Vue 3 (Composition API)
 - Inertia.js

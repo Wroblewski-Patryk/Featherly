@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
-    <style>
+    <style nonce="{{ Vite::cspNonce() }}">
         body {
             margin: 0;
             font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
@@ -98,6 +98,11 @@
             font-size: 13px;
             color: #6b7280;
         }
+        .field-error {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #991b1b;
+        }
     </style>
 </head>
 <body>
@@ -142,11 +147,12 @@
                     </div>
                     <div>
                         <label for="username">Database User</label>
-                        <input id="username" name="username" type="text" value="{{ old('username', $database['username'] ?? '') }}">
+                        <input id="username" name="username" type="text" autocomplete="username">
                     </div>
                     <div class="full">
                         <label for="password">Database Password</label>
-                        <input id="password" name="password" type="password" value="{{ old('password', $database['password'] ?? '') }}">
+                        <input id="password" name="password" type="password" autocomplete="new-password">
+                        <p class="muted">Database credentials are checked for this request only and are never repopulated.</p>
                     </div>
 
                     <div class="full" id="row-sqlite-path">
@@ -189,10 +195,105 @@
                 @if ($languageSelected)
                     <hr style="margin: 24px 0; border: none; border-top: 1px solid #e5e7eb;">
                     <h2 style="margin: 0 0 6px; font-size: 22px;">Step 3: Finalize Installation</h2>
-                    <p class="muted">Run migrations, seeds and lock installer.</p>
+                    <p class="muted">Create the first administrator, run setup, and permanently close the installer.</p>
 
                     <form method="post" action="{{ route('install.finalize', ['locale' => app()->getLocale()]) }}">
                         @csrf
+                        <div class="grid">
+                            @if (in_array($database['connection'] ?? null, ['mysql', 'pgsql'], true))
+                                <div>
+                                    <label for="database_username">Database User</label>
+                                    <input
+                                        id="database_username"
+                                        name="database_username"
+                                        type="text"
+                                        autocomplete="username"
+                                        required
+                                        aria-invalid="{{ $errors->has('database_username') ? 'true' : 'false' }}"
+                                        @error('database_username') aria-describedby="database-username-error" @enderror
+                                    >
+                                    @error('database_username')
+                                        <p id="database-username-error" class="field-error" role="alert">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label for="database_password">Database Password</label>
+                                    <input
+                                        id="database_password"
+                                        name="database_password"
+                                        type="password"
+                                        autocomplete="new-password"
+                                    >
+                                    <p class="muted">Re-enter the credentials for finalization; they are not stored in the installer session.</p>
+                                </div>
+                            @endif
+
+                            <div class="full">
+                                <label for="admin_name">Administrator Name</label>
+                                <input
+                                    id="admin_name"
+                                    name="admin_name"
+                                    type="text"
+                                    value="{{ old('admin_name') }}"
+                                    autocomplete="name"
+                                    required
+                                    aria-invalid="{{ $errors->has('admin_name') ? 'true' : 'false' }}"
+                                    @error('admin_name') aria-describedby="admin-name-error" @enderror
+                                >
+                                @error('admin_name')
+                                    <p id="admin-name-error" class="field-error" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div class="full">
+                                <label for="admin_email">Administrator Email</label>
+                                <input
+                                    id="admin_email"
+                                    name="admin_email"
+                                    type="email"
+                                    value="{{ old('admin_email') }}"
+                                    autocomplete="email"
+                                    required
+                                    aria-invalid="{{ $errors->has('admin_email') ? 'true' : 'false' }}"
+                                    @error('admin_email') aria-describedby="admin-email-error" @enderror
+                                >
+                                @error('admin_email')
+                                    <p id="admin-email-error" class="field-error" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="admin_password">Administrator Password</label>
+                                <input
+                                    id="admin_password"
+                                    name="admin_password"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    required
+                                    aria-invalid="{{ $errors->has('admin_password') ? 'true' : 'false' }}"
+                                    @error('admin_password') aria-describedby="admin-password-error" @enderror
+                                >
+                                @error('admin_password')
+                                    <p id="admin-password-error" class="field-error" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="admin_password_confirmation">Confirm Password</label>
+                                <input
+                                    id="admin_password_confirmation"
+                                    name="admin_password_confirmation"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    required
+                                >
+                            </div>
+
+                            <div class="full">
+                                <p class="muted">Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol.</p>
+                            </div>
+                        </div>
                         <div class="actions">
                             <button type="submit">Finalize Installation</button>
                         </div>
@@ -201,7 +302,7 @@
             @endif
         </section>
     </main>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         (function () {
             const connection = document.getElementById('connection');
             const rows = {

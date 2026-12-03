@@ -12,14 +12,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('projects', function (Blueprint $table) {
-            $table->dropUnique(['slug']);
-        });
-
         if (DB::getDriverName() === 'pgsql') {
-            DB::statement('ALTER TABLE "projects" ALTER COLUMN "slug" DROP NOT NULL');
-            DB::statement('ALTER TABLE "projects" ALTER COLUMN "slug" TYPE JSON USING CASE WHEN "slug" IS NULL THEN NULL ELSE json_build_object(\'pl\', "slug") END');
+            DB::statement(
+                'ALTER TABLE "projects" '
+                .'DROP CONSTRAINT IF EXISTS "projects_slug_unique", '
+                .'ALTER COLUMN "slug" DROP NOT NULL, '
+                .'ALTER COLUMN "slug" TYPE JSON USING CASE WHEN "slug" IS NULL THEN NULL ELSE json_build_object(\'pl\', "slug") END'
+            );
         } else {
+            Schema::table('projects', function (Blueprint $table) {
+                $table->dropUnique(['slug']);
+            });
+
             Schema::table('projects', function (Blueprint $table) {
                 $table->json('slug')->nullable()->change();
             });
@@ -32,11 +36,12 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'pgsql') {
-            DB::statement('ALTER TABLE "projects" ALTER COLUMN "slug" TYPE VARCHAR(255) USING COALESCE("slug"->>\'pl\', "slug"::text)');
-
-            Schema::table('projects', function (Blueprint $table) {
-                $table->unique('slug');
-            });
+            DB::statement(
+                'ALTER TABLE "projects" '
+                .'ALTER COLUMN "slug" TYPE VARCHAR(255) USING COALESCE("slug"->>\'pl\', "slug"::text), '
+                .'ALTER COLUMN "slug" SET NOT NULL, '
+                .'ADD CONSTRAINT "projects_slug_unique" UNIQUE ("slug")'
+            );
         } else {
             Schema::table('projects', function (Blueprint $table) {
                 $table->string('slug')->unique()->change();

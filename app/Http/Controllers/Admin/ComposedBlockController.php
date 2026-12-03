@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ComposedBlock;
-use Illuminate\Support\Carbon;
+use App\Services\StoredHtmlSanitizer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class ComposedBlockController extends Controller
 {
+    public function __construct(private readonly StoredHtmlSanitizer $storedHtmlSanitizer) {}
+
     public function index(Request $request)
     {
         $query = ComposedBlock::query()
@@ -30,7 +33,7 @@ class ComposedBlockController extends Controller
     public function create()
     {
         return Inertia::render('Admin/Blocks/Edit', [
-            'composed_block' => new ComposedBlock(),
+            'composed_block' => new ComposedBlock,
         ]);
     }
 
@@ -44,10 +47,11 @@ class ComposedBlockController extends Controller
             'settings' => 'nullable|array',
             'is_active' => 'nullable|boolean',
         ]);
+        $validated['content'] = $this->storedHtmlSanitizer->sanitizeTreeForWrite($validated['content']);
 
         $block = ComposedBlock::create($validated);
 
-        return redirect()->route($this->resolveRoutePrefix($request) . '.edit', $block)->with('success', 'composed_blocks.create_success');
+        return redirect()->route($this->resolveRoutePrefix($request).'.edit', $block)->with('success', 'composed_blocks.create_success');
     }
 
     public function edit(ComposedBlock $composedBlock)
@@ -62,19 +66,20 @@ class ComposedBlockController extends Controller
         $validated = $request->validate([
             'title' => 'required|array',
             'title.*' => 'nullable|string|max:255',
-            'slug' => 'required|string|max:255|alpha_dash|unique:composed_blocks,slug,' . $composedBlock->id,
+            'slug' => 'required|string|max:255|alpha_dash|unique:composed_blocks,slug,'.$composedBlock->id,
             'content' => 'required|array',
             'settings' => 'nullable|array',
             'is_active' => 'nullable|boolean',
             'optimistic_lock' => 'nullable|date',
         ]);
+        $validated['content'] = $this->storedHtmlSanitizer->sanitizeTreeForWrite($validated['content']);
 
         $this->assertOptimisticLock($composedBlock, $request);
 
         DB::transaction(function () use ($composedBlock, $validated) {
-            if (!empty($composedBlock->content)) {
+            if (! empty($composedBlock->content)) {
                 $composedBlock->revisions()->create([
-                    'content' => $composedBlock->content,
+                    'content' => $this->storedHtmlSanitizer->sanitizeTreeForWrite($composedBlock->content),
                     'user_id' => auth()->id(),
                 ]);
             }
@@ -83,25 +88,25 @@ class ComposedBlockController extends Controller
             $composedBlock->update($validated);
         });
 
-        return redirect()->route($this->resolveRoutePrefix($request) . '.edit', $composedBlock)->with('success', 'composed_blocks.update_success');
+        return redirect()->route($this->resolveRoutePrefix($request).'.edit', $composedBlock)->with('success', 'composed_blocks.update_success');
     }
 
     public function destroy(Request $request, ComposedBlock $composedBlock)
     {
         $composedBlock->delete();
 
-        return redirect()->route($this->resolveRoutePrefix($request) . '.index')->with('success', 'composed_blocks.delete_success');
+        return redirect()->route($this->resolveRoutePrefix($request).'.index')->with('success', 'composed_blocks.delete_success');
     }
 
     protected function assertOptimisticLock(ComposedBlock $composedBlock, Request $request): void
     {
         $lock = $request->input('optimistic_lock');
-        if (!$lock) {
+        if (! $lock) {
             return;
         }
 
         $updatedAt = $composedBlock->getAttribute('updated_at');
-        if (!$updatedAt instanceof Carbon) {
+        if (! $updatedAt instanceof Carbon) {
             return;
         }
 

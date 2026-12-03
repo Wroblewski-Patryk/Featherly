@@ -6,6 +6,11 @@ changelog.
 
 ## Unreleased
 
+### 0.1.0-beta.2 candidate
+
+- Refresh locked PHP and JavaScript dependencies to address release audit findings.
+- Keep the original beta.1 artifact unchanged; this candidate requires independent validation.
+
 ### Stabilization
 
 - Reconciled public routing, taxonomy, module ownership, and project category
@@ -20,6 +25,12 @@ changelog.
 
 ### Operations
 
+- Added the `0.1.0-beta.1` source version and a tag-checked PHP archive
+  build with commit and SHA-256 metadata. This is a candidate build path,
+  not a published release.
+
+- Corrected deployment ownership so the active Featherly target is
+  `test.wroblewskipatryk.pl`; apex and `www` remain outside Featherly control.
 - System Update Manager v1 is locally verified for update discovery, safe driver
   gating, Coolify trigger/confirmation contracts, archive
   verify/stage/switch/rollback, and Docker/Git v1 deferral.

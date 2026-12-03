@@ -2,23 +2,39 @@
 
 namespace App\Services;
 
+use App\Exceptions\StoredHtmlSanitizationException;
 use App\Models\Template;
 
 class BlockContentService
 {
+    private const MAX_REFERENCE_DEPTH = 5;
+
+    public function __construct(private readonly StoredHtmlSanitizer $storedHtmlSanitizer) {}
+
     /**
      * Recursively resolve template references in a block structure.
      */
     public function resolveReferences(array $content, int $depth = 0, ?array $templateMap = null): array
     {
-        if ($depth > 5) return $content; // Prevent infinite recursion
+        $resolved = $this->resolveReferencesRecursively($content, $depth, $templateMap);
+
+        return $this->storedHtmlSanitizer->sanitizeTree($resolved);
+    }
+
+    private function resolveReferencesRecursively(array $content, int $depth, ?array $templateMap): array
+    {
+        if ($depth > self::MAX_REFERENCE_DEPTH) {
+            throw new StoredHtmlSanitizationException('stored_html_iteration_exhausted', 'content');
+        }
 
         if ($templateMap === null) {
-            $templateMap = $this->buildTemplateMap($content, 5);
+            $templateMap = $this->buildTemplateMap($content, self::MAX_REFERENCE_DEPTH);
         }
 
         return array_map(function ($block) use ($depth, $templateMap) {
-            if (!is_array($block) || !isset($block['type'])) return $block;
+            if (! is_array($block) || ! isset($block['type'])) {
+                return $block;
+            }
 
             // 1. Resolve template references
             if ($block['type'] === 'template_reference') {
@@ -26,7 +42,7 @@ class BlockContentService
                 if ($templateId) {
                     $template = $templateMap[(int) $templateId] ?? null;
                     if ($template) {
-                        $block['content']['template_content'] = $this->resolveReferences($template->content ?: [], $depth + 1, $templateMap);
+                        $block['content']['template_content'] = $this->resolveReferencesRecursively($template->content ?: [], $depth + 1, $templateMap);
                         $block['content']['template_title'] = $template->title;
                     }
                 }
@@ -34,20 +50,20 @@ class BlockContentService
 
             // 2. Recurse into children
             if (isset($block['children']) && is_array($block['children'])) {
-                $block['children'] = $this->resolveReferences($block['children'], $depth + 1, $templateMap);
+                $block['children'] = $this->resolveReferencesRecursively($block['children'], $depth + 1, $templateMap);
             }
 
             // 3. Recurse into content if it's a block list
             if (isset($block['content']) && is_array($block['content']) && $block['type'] !== 'template_reference') {
                 $isBlockList = true;
-                foreach($block['content'] as $item) {
-                    if (!is_array($item) || !isset($item['type'])) {
+                foreach ($block['content'] as $item) {
+                    if (! is_array($item) || ! isset($item['type'])) {
                         $isBlockList = false;
                         break;
                     }
                 }
                 if ($isBlockList) {
-                    $block['content'] = $this->resolveReferences($block['content'], $depth + 1, $templateMap);
+                    $block['content'] = $this->resolveReferencesRecursively($block['content'], $depth + 1, $templateMap);
                 }
             }
 
@@ -66,9 +82,10 @@ class BlockContentService
         $pendingIds = $this->extractTemplateIds($content);
         $currentDepth = 0;
 
-        while (!empty($pendingIds) && $currentDepth <= $maxDepth) {
+        while (! empty($pendingIds) && $currentDepth <= $maxDepth) {
             $missingIds = array_values(array_diff($pendingIds, array_keys($templateMap)));
             if (empty($missingIds)) {
+                $pendingIds = [];
                 break;
             }
 
@@ -87,6 +104,10 @@ class BlockContentService
             $currentDepth++;
         }
 
+        if (! empty($pendingIds)) {
+            throw new StoredHtmlSanitizationException('stored_html_iteration_exhausted', 'content');
+        }
+
         return $templateMap;
     }
 
@@ -100,7 +121,7 @@ class BlockContentService
         $ids = [];
 
         foreach ($content as $block) {
-            if (!is_array($block)) {
+            if (! is_array($block)) {
                 continue;
             }
 
@@ -118,7 +139,7 @@ class BlockContentService
             if (isset($block['content']) && is_array($block['content'])) {
                 $isBlockList = true;
                 foreach ($block['content'] as $item) {
-                    if (!is_array($item) || !isset($item['type'])) {
+                    if (! is_array($item) || ! isset($item['type'])) {
                         $isBlockList = false;
                         break;
                     }

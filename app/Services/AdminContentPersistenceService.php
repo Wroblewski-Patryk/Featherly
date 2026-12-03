@@ -12,6 +12,9 @@ class AdminContentPersistenceService
     private const DEFAULT_EXCEPT = [
         'optimistic_lock',
     ];
+
+    public function __construct(private readonly StoredHtmlSanitizer $storedHtmlSanitizer) {}
+
     /**
      * Persist a new content model with shared relation sync workflow.
      *
@@ -24,6 +27,10 @@ class AdminContentPersistenceService
         callable $syncTaxonomies,
         array $except = []
     ): Model {
+        if (array_key_exists('content', $payload)) {
+            $payload['content'] = $this->storedHtmlSanitizer->sanitizeTreeForWrite($payload['content']);
+        }
+
         return DB::transaction(function () use ($modelClass, $payload, $request, $syncTaxonomies, $except) {
             $excluded = array_values(array_unique([...self::DEFAULT_EXCEPT, ...$except]));
 
@@ -46,6 +53,10 @@ class AdminContentPersistenceService
         callable $syncTaxonomies,
         array $except = []
     ): void {
+        if (array_key_exists('content', $payload)) {
+            $payload['content'] = $this->storedHtmlSanitizer->sanitizeTreeForWrite($payload['content']);
+        }
+
         DB::transaction(function () use ($model, $payload, $request, $saveRevision, $syncTaxonomies, $except) {
             $excluded = array_values(array_unique([...self::DEFAULT_EXCEPT, ...$except]));
 

@@ -2,17 +2,23 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\StoredHtmlSanitizationException;
 use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
+use App\Services\StoredHtmlSanitizer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ContentExportController extends Controller
 {
     private const DEFAULT_PER_PAGE = 50;
+
     private const MAX_PER_PAGE = 100;
+
+    public function __construct(private readonly StoredHtmlSanitizer $storedHtmlSanitizer) {}
 
     /**
      * Export content records in a stable JSON envelope for external consumption.
@@ -23,7 +29,7 @@ class ContentExportController extends Controller
             'type' => ['required', 'in:page,post,project'],
             'status' => ['nullable', 'in:draft,planned,published'],
             'locale' => ['nullable', 'string', 'size:2'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_PER_PAGE],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
         ]);
 
         $type = (string) $validated['type'];
@@ -45,9 +51,25 @@ class ContentExportController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        $items = $paginator->getCollection()
-            ->map(fn (Model $item): array => $this->mapItem($item, $type, $locale))
-            ->values();
+        $recordId = null;
+
+        try {
+            $items = $paginator->getCollection()
+                ->map(function (Model $item) use ($type, $locale, &$recordId): array {
+                    $recordId = (int) $item->getAttribute('id');
+
+                    return $this->mapItem($item, $type, $locale);
+                })
+                ->values();
+        } catch (StoredHtmlSanitizationException $exception) {
+            Log::error('Stored HTML sanitization failed during content export.', [
+                'record_id' => $recordId,
+                'policy_version' => $this->storedHtmlSanitizer->policyVersion(),
+                'error_class' => $exception::class,
+            ]);
+
+            return $this->jsonError('Content export could not be completed.', [], 500);
+        }
 
         return $this->jsonSuccess([
             'export' => [
@@ -78,6 +100,12 @@ class ContentExportController extends Controller
         /** @var mixed $content */
         $content = $item->getAttribute('content');
 
+        if (! is_array($content)) {
+            throw new StoredHtmlSanitizationException('stored_html_invalid_type', 'content');
+        }
+
+        $content = $this->storedHtmlSanitizer->sanitizeTree($content);
+
         return [
             'id' => (int) $item->getAttribute('id'),
             'type' => $type,
@@ -92,7 +120,7 @@ class ContentExportController extends Controller
 
     private function resolveLocalizedValue(mixed $value, string $locale): mixed
     {
-        if (!is_array($value)) {
+        if (! is_array($value)) {
             return $value;
         }
 

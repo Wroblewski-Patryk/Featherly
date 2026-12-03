@@ -81,6 +81,7 @@ return [
     'admin.common.close' => ['pl' => 'Zamknij', 'en' => 'Close'],
     'admin.search.placeholder' => ['pl' => 'Szukaj stron, postow, projektow...', 'en' => 'Search pages, posts, projects...'],
     'admin.search.error' => ['pl' => 'Nie udalo sie pobrac wynikow.', 'en' => 'Could not fetch results.'],
+    'admin.search.open' => ['pl' => 'Otwórz wyszukiwarkę panelu', 'en' => 'Open admin search'],
     'admin.search.loading' => ['pl' => 'Wyszukiwanie...', 'en' => 'Searching...'],
     'admin.search.empty' => ['pl' => 'Brak wynikow.', 'en' => 'No results found.'],
 ];

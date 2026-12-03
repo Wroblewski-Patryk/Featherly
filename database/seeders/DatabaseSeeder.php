@@ -2,13 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\Page;
-use App\Models\Setting;
 use App\Models\Language;
+use App\Models\Setting;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -26,35 +22,25 @@ class DatabaseSeeder extends Seeder
             Language::updateOrCreate(['code' => $lang['code']], $lang);
         }
 
-        // 1. Create Admin User
-        User::firstOrCreate(
-        ['email' => 'admin@admin.com'],
-        [
-            'name' => 'Admin User',
-            'password' => Hash::make('password'),
-            'email_verified_at' => now(),
-            'role' => 'admin',
-        ]
-        );
-
-        // 2. Create System Pages
+        // 1. Create System Pages
         $this->call(SystemPageSeeder::class);
 
         // helper to get page id
-        $getPageId = function($slug) {
+        $getPageId = function ($slug) {
             $page = \App\Models\Page::where('slug->pl', $slug)
                 ->orWhere('slug->en', $slug)
                 ->first();
+
             return $page ? $page->id : null;
         };
 
-        // 3. Create Default Settings
+        // 2. Create Default Settings
         $defaultSettings = [
             'site_name' => [
                 'en' => 'Featherly CMS',
                 'pl' => 'Featherly CMS PL',
                 'de' => 'Featherly CMS DE',
-                'fr' => 'Featherly CMS FR'
+                'fr' => 'Featherly CMS FR',
             ],
             'home_page_id' => $getPageId('home'),
             'blog_page_id' => $getPageId('blog'),
@@ -76,12 +62,12 @@ class DatabaseSeeder extends Seeder
                 'info' => '#3b82f6',
                 'success' => '#22c55e',
                 'warning' => '#eab308',
-                'error' => '#ef4444'
+                'error' => '#ef4444',
             ],
             'theme_typography' => [
                 'baseTextSize' => '16px',
                 'baseLineHeight' => '1.5',
-                'headingScale' => '1.25'
+                'headingScale' => '1.25',
             ],
             'theme_radius' => [
                 'none' => '0px',
@@ -92,25 +78,25 @@ class DatabaseSeeder extends Seeder
                 '2xl' => '1rem',
                 '3xl' => '1.5rem',
                 'full' => '9999px',
-                'box' => '1rem'
-            ]
+                'box' => '1rem',
+            ],
         ];
- 
-         foreach ($defaultSettings as $key => $value) {
-             Setting::updateOrCreate(
-                 ['key' => $key],
-                 ['value' => $value]
-             );
-         }
- 
-         $this->call([
-             SpatieRoleSeeder::class,
-             AdminUiTranslationSeeder::class,
-             MediaSeeder::class,
-             PostSeeder::class,
-             ProjectSeeder::class,
-             TemplateSeeder::class,
-             AlpineFuturaSeeder::class,
-         ]);
+
+        foreach ($defaultSettings as $key => $value) {
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value]
+            );
+        }
+
+        $this->call([
+            SpatieRoleSeeder::class,
+            AdminUiTranslationSeeder::class,
+            MediaSeeder::class,
+            PostSeeder::class,
+            ProjectSeeder::class,
+            TemplateSeeder::class,
+            AlpineFuturaSeeder::class,
+        ]);
     }
 }

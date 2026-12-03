@@ -594,11 +594,36 @@ class ArchiveUpdateDriver implements UpdateDriver
      */
     private function preservePaths(): array
     {
-        return [
+        $paths = [
             '.env',
             'storage',
             'public/storage',
         ];
+
+        $sqliteFiles = ['database/database.sqlite'];
+        $connection = config('database.default');
+        $sqlite = config("database.connections.{$connection}");
+        $configured = ($sqlite['driver'] ?? null) === 'sqlite' ? ($sqlite['database'] ?? null) : null;
+        $root = realpath($this->releasePath());
+        $database = is_string($configured) && $configured !== '' ? realpath($configured) : false;
+        if ($root !== false && $database !== false) {
+            $prefix = rtrim(str_replace('\\', '/', $root), '/').'/';
+            $normalized = str_replace('\\', '/', $database);
+            $insideRelease = PHP_OS_FAMILY === 'Windows'
+                ? str_starts_with(strtolower($normalized), strtolower($prefix))
+                : str_starts_with($normalized, $prefix);
+            if ($insideRelease) {
+                $sqliteFiles[] = substr($normalized, strlen($prefix));
+            }
+        }
+
+        foreach (array_unique($sqliteFiles) as $file) {
+            foreach (['', '-journal', '-wal', '-shm'] as $suffix) {
+                $paths[] = $file.$suffix;
+            }
+        }
+
+        return $paths;
     }
 
     private function removeReleaseContentsExceptPreserved(string $releasePath): void

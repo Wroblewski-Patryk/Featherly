@@ -1,0 +1,33 @@
+title = "Featherly secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "featherly-mail-password"
+description = "Non-placeholder SMTP password in environment-style configuration"
+regex = '''(?i)(?:MAIL_PASSWORD|SMTP_PASSWORD)\s*=\s*["']?([^\s"'#]{8,})'''
+secretGroup = 1
+keywords = ["mail_password", "smtp_password"]
+
+    [[rules.allowlists]]
+    description = "Explicit non-secret placeholders"
+    stopwords = ["null", "none", "placeholder", "example"]
+
+[[rules]]
+id = "featherly-laravel-app-key"
+description = "Populated Laravel application key"
+regex = '''(?i)APP_KEY\s*=\s*["']?(base64:[A-Za-z0-9+/=]{32,})'''
+secretGroup = 1
+keywords = ["app_key"]
+
+[[allowlists]]
+description = "Generated, dependency, runtime, and Git internals are outside the deployable source tree scan"
+paths = [
+    '''(?:^|/)\.git(?:/|$)''',
+    '''(?:^|/)node_modules(?:/|$)''',
+    '''(?:^|/)vendor(?:/|$)''',
+    '''(?:^|/)storage(?:/|$)''',
+    '''(?:^|/)bootstrap/cache(?:/|$)''',
+    '''(?:^|/)public/build(?:/|$)''',
+]

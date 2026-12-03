@@ -13,6 +13,13 @@ class SystemUpdateCheckCommandTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['updates.auto_apply_enabled' => true]);
+    }
+
     public function test_updates_check_stores_available_release_status(): void
     {
         config()->set('updates.manifest_url', 'https://updates.example.test/manifest.json');
@@ -629,7 +636,7 @@ class SystemUpdateCheckCommandTest extends TestCase
             'storage/new-release-file.txt' => 'should not overwrite preserved storage',
         ]);
         $archiveSha256 = hash('sha256', $archiveBody);
-        $basePath = storage_path('framework/testing/archive-switch-success');
+        $basePath = storage_path('framework/testing/archive-switch-success-'.bin2hex(random_bytes(6)));
         $stagingPath = $basePath . '/staging/current';
         $releasePath = $basePath . '/release/current';
 
@@ -644,6 +651,9 @@ class SystemUpdateCheckCommandTest extends TestCase
         file_put_contents($releasePath . '/storage/local.txt', 'local storage');
         file_put_contents($releasePath . '/public/storage/media.txt', 'local media');
         file_put_contents($releasePath . '/old.php', 'old release file');
+        mkdir($releasePath . '/database');
+        file_put_contents($releasePath . '/database/database.sqlite', 'local database fixture');
+        file_put_contents($releasePath . '/database/database.sqlite-wal', 'local journal fixture');
 
         config()->set('updates.drivers.archive.staging_path', $stagingPath);
         config()->set('updates.drivers.archive.release_path', $releasePath);
@@ -683,6 +693,8 @@ class SystemUpdateCheckCommandTest extends TestCase
         $this->assertSame('APP_KEY=old', file_get_contents($releasePath . '/.env'));
         $this->assertSame('local storage', file_get_contents($releasePath . '/storage/local.txt'));
         $this->assertSame('local media', file_get_contents($releasePath . '/public/storage/media.txt'));
+        $this->assertSame('local database fixture', file_get_contents($releasePath . '/database/database.sqlite'));
+        $this->assertSame('local journal fixture', file_get_contents($releasePath . '/database/database.sqlite-wal'));
         $this->assertFalse(is_file($releasePath . '/storage/new-release-file.txt'));
         $this->assertTrue(is_dir($status['archive_backup_path']));
         $this->assertTrue(is_file($status['archive_backup_path'] . '/old.php'));
@@ -691,13 +703,14 @@ class SystemUpdateCheckCommandTest extends TestCase
 
     public function test_archive_rollback_restores_backup_and_preserves_local_state(): void
     {
-        $basePath = storage_path('framework/testing/archive-rollback-success');
+        $basePath = storage_path('framework/testing/archive-rollback-success-'.bin2hex(random_bytes(6)));
         $stagingPath = $basePath . '/staging/current';
         $releasePath = $basePath . '/release/current';
         $backupPath = $basePath . '/staging/current/backups/1.1.0-rollback';
 
         $this->prepareArchivePaths($stagingPath, $releasePath);
-        foreach ([$releasePath . '/bootstrap', $releasePath . '/public', $releasePath . '/storage', $backupPath . '/bootstrap', $backupPath . '/public', $backupPath . '/storage'] as $directory) {
+        foreach ([$releasePath . '/bootstrap', $releasePath . '/public', $releasePath . '/storage', $releasePath . '/database',
+            $backupPath . '/bootstrap', $backupPath . '/public', $backupPath . '/storage', $backupPath . '/database'] as $directory) {
             if (!is_dir($directory)) {
                 mkdir($directory, 0777, true);
             }
@@ -710,6 +723,7 @@ class SystemUpdateCheckCommandTest extends TestCase
         file_put_contents($releasePath . '/new-only.php', 'new release');
         file_put_contents($releasePath . '/.env', 'APP_KEY=current');
         file_put_contents($releasePath . '/storage/local.txt', 'current storage');
+        file_put_contents($releasePath . '/database/database.sqlite', 'current database fixture');
 
         file_put_contents($backupPath . '/artisan', 'old artisan');
         file_put_contents($backupPath . '/composer.json', '{"name":"featherly/old"}');
@@ -718,6 +732,7 @@ class SystemUpdateCheckCommandTest extends TestCase
         file_put_contents($backupPath . '/old-only.php', 'old release');
         file_put_contents($backupPath . '/.env', 'APP_KEY=backup');
         file_put_contents($backupPath . '/storage/backup.txt', 'backup storage');
+        file_put_contents($backupPath . '/database/database.sqlite', 'old database fixture');
 
         config()->set('updates.drivers.archive.staging_path', $stagingPath);
         config()->set('updates.drivers.archive.release_path', $releasePath);
@@ -750,6 +765,7 @@ class SystemUpdateCheckCommandTest extends TestCase
         $this->assertFalse(is_file($releasePath . '/new-only.php'));
         $this->assertSame('APP_KEY=current', file_get_contents($releasePath . '/.env'));
         $this->assertSame('current storage', file_get_contents($releasePath . '/storage/local.txt'));
+        $this->assertSame('current database fixture', file_get_contents($releasePath . '/database/database.sqlite'));
         $this->assertFalse(is_file($releasePath . '/storage/backup.txt'));
     }
 

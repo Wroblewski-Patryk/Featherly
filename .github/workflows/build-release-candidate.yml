@@ -1,0 +1,42 @@
+name: Build Featherly release candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Test release contracts
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          php artisan test --filter='ReleaseVersionTest|ReleaseArchiveBuildTest|SystemUpdateCheckCommandTest'
+      - name: Build frontend and install production dependencies
+        run: |
+          npm ci
+          node --test tests/js/*.test.mjs
+          npm run build
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+      - name: Package tagged source
+        run: php scripts/release/build-archive.php "$GITHUB_REF_NAME" "$RUNNER_TEMP/featherly-release"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: featherly-php-${{ github.ref_name }}
+          path: ${{ runner.temp }}/featherly-release
+          if-no-files-found: error

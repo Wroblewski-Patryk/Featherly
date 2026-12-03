@@ -9,13 +9,14 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "inertiajs/inertia-laravel": "^2.0",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "sentry/sentry-laravel": "^4.24",
         "spatie/laravel-permission": "^7.2",
         "spatie/laravel-translatable": "^6.13.0",
+        "symfony/html-sanitizer": "^7.4.13",
         "tightenco/ziggy": "^2.6.1"
     },
     "require-dev": {
@@ -27,7 +28,7 @@
         "nunomaduro/collision": "^8.6",
         "phpstan/phpstan": "^2.1.11",
         "phpunit/phpunit": "^11.5.3",
-        "qossmic/deptrac-shim": "^1.0"
+        "deptrac/deptrac": "^2.0"
     },
     "autoload": {
         "psr-4": {
@@ -52,6 +53,12 @@
         ],
         "deploy:coolify": [
             "sh scripts/coolify-post-deploy.sh"
+        ],
+        "security:secrets": [
+            "node scripts/security/scan-secrets.mjs all"
+        ],
+        "security:secrets:self-test": [
+            "node scripts/security/scan-secrets.mjs self-test"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

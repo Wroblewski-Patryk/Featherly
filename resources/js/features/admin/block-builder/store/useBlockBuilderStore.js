@@ -26,7 +26,7 @@ export const useBlockBuilderStore = defineStore('blockBuilder', {
                     { type: 'heading', label: 'Heading', icon: 'PhTextHOne' },
                     { type: 'list', label: 'List', icon: 'PhListBullets' },
                     { type: 'quote', label: 'Quote', icon: 'PhQuotes' },
-                    { type: 'custom_code', label: 'Code / HTML', icon: 'PhCode' },
+                    { type: 'custom_code', label: 'Safe HTML', icon: 'PhCode' },
                 ]
             },
             {

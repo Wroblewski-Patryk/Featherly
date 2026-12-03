@@ -141,7 +141,6 @@ http {
             root /app;
         )
 
-        add_header X-Content-Type-Options "nosniff";
         client_max_body_size 64M;
         index index.php;
         charset utf-8;

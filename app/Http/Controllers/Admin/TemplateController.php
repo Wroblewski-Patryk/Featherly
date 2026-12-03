@@ -12,9 +12,13 @@ use Inertia\Inertia;
 class TemplateController extends BaseAdminContentController
 {
     protected string $modelClass = Template::class;
+
     protected string $viewPath = 'Admin/Templates';
+
     protected string $module = 'templates';
+
     protected bool $useTaxonomies = false;
+
     protected bool $useSlug = false;
 
     public function index(Request $request)
@@ -27,7 +31,7 @@ class TemplateController extends BaseAdminContentController
         });
 
         return Inertia::render("{$this->viewPath}/Index", [
-            'templates' => $query->paginate(10)->withQueryString()
+            'templates' => $query->paginate(10)->withQueryString(),
         ]);
     }
 
@@ -41,6 +45,7 @@ class TemplateController extends BaseAdminContentController
     public function store(StoreTemplateRequest $request)
     {
         $validated = $request->validated();
+        $validated['content'] = $this->storedHtmlSanitizer->sanitizeTreeForWrite($validated['content']);
 
         $template = $this->modelClass::create($validated);
 
@@ -51,7 +56,7 @@ class TemplateController extends BaseAdminContentController
     {
         $templateData = $template->toArray();
         $translatable = ['title', 'meta_title', 'meta_description', 'og_image'];
-        
+
         foreach ($translatable as $field) {
             $templateData[$field] = $template->getTranslations($field);
         }
@@ -67,6 +72,7 @@ class TemplateController extends BaseAdminContentController
     public function update(UpdateTemplateRequest $request, Template $template)
     {
         $validated = $request->validated();
+        $validated['content'] = $this->storedHtmlSanitizer->sanitizeTreeForWrite($validated['content']);
         $this->assertOptimisticLock($template, $request);
 
         $this->saveRevision($template);
@@ -83,6 +89,7 @@ class TemplateController extends BaseAdminContentController
         }
 
         $template->delete();
+
         return redirect()->back()->with('success', 'templates.delete_success');
     }
 

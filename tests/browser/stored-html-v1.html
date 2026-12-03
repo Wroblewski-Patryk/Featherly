@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>stored-html-v1 browser evidence</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 8h15v4H14v3h8v4h-8v5H9z' fill='white'/%3E%3C/svg%3E"
+        />
+        <style>
+            :root {
+                color-scheme: light;
+                font-family:
+                    Inter,
+                    ui-sans-serif,
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+            }
+
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: #f4f4f5;
+                color: #18181b;
+            }
+
+            main {
+                display: grid;
+                gap: 24px;
+                width: 100%;
+                max-width: 1080px;
+                margin: 0 auto;
+                padding: 40px 24px;
+            }
+
+            header,
+            section {
+                border: 1px solid #d4d4d8;
+                border-radius: 16px;
+                background: white;
+                padding: 24px;
+                box-shadow: 0 8px 24px rgb(24 24 27 / 8%);
+            }
+
+            h1,
+            h2,
+            h3,
+            p {
+                margin-top: 0;
+                overflow-wrap: anywhere;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .sink {
+                min-width: 0;
+                min-height: 88px;
+                border: 1px solid #e4e4e7;
+                border-radius: 12px;
+                padding: 16px;
+            }
+
+            .pass {
+                color: #166534;
+                font-weight: 700;
+            }
+
+            .label-text {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            textarea {
+                box-sizing: border-box;
+                width: 100%;
+                min-height: 150px;
+                border: 1px solid #a1a1aa;
+                border-radius: 10px;
+                padding: 12px;
+                font:
+                    13px ui-monospace,
+                    monospace;
+            }
+
+            @media (max-width: 720px) {
+                .grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <p class="pass">Browser fixture ready</p>
+                <h1>stored-html-v1 evidence</h1>
+                <p>
+                    The public sink below uses the production sanitizer module.
+                    The admin panel mounts the production custom-HTML settings
+                    component.
+                </p>
+            </header>
+
+            <section aria-labelledby="public-heading">
+                <h2 id="public-heading">Public rendering boundary</h2>
+                <div class="grid">
+                    <div>
+                        <h3>Allowed rich text</h3>
+                        <div id="allowed-sink" class="sink"></div>
+                    </div>
+                    <div>
+                        <h3>Blocked payload</h3>
+                        <div id="blocked-sink" class="sink"></div>
+                    </div>
+                    <div>
+                        <h3>Decoded ASCII whitespace</h3>
+                        <div id="ascii-whitespace-sink" class="sink"></div>
+                    </div>
+                </div>
+                <p id="public-result" class="pass"></p>
+            </section>
+
+            <section aria-labelledby="admin-heading">
+                <h2 id="admin-heading">Admin custom HTML authoring</h2>
+                <div id="admin-settings"></div>
+                <p id="admin-result" class="pass"></p>
+            </section>
+        </main>
+
+        <script type="module">
+            import { createApp, h, ref } from "vue";
+
+            import { sanitizeHtml } from "/resources/js/Utils/sanitizeHtml.js";
+            import CustomCodeSettings from "/resources/js/features/admin/block-builder/components/Settings/CustomCodeSettings.vue";
+
+            const allowedInput =
+                '<section><p><strong>Allowed formatting</strong> <a href="https://example.com/docs" target="_blank" rel="opener">safe link</a></p></section>';
+            const blockedInput =
+                '<p onclick="alert(1)">Safe copy <a href="http:///path">blocked link</a><script>alert(1)<\/script><svg><script>alert(2)<\/script></svg></p>';
+            const asciiWhitespaceInput =
+                '<a href="https://example.com/%09path">encoded tab</a> <a href="https://example.com/%2509path">repeated encoded tab</a>';
+            const allowedSink = document.querySelector("#allowed-sink");
+            const blockedSink = document.querySelector("#blocked-sink");
+            const asciiWhitespaceSink = document.querySelector(
+                "#ascii-whitespace-sink",
+            );
+
+            allowedSink.innerHTML = sanitizeHtml(allowedInput);
+            blockedSink.innerHTML = sanitizeHtml(blockedInput);
+            asciiWhitespaceSink.innerHTML = sanitizeHtml(asciiWhitespaceInput);
+
+            const allowedPass =
+                allowedSink.querySelector("strong")?.textContent ===
+                    "Allowed formatting" &&
+                allowedSink.querySelector("a")?.getAttribute("rel") ===
+                    "noopener noreferrer";
+            const blockedAnchor = blockedSink.querySelector("a");
+            const blockedPass =
+                blockedSink.textContent.includes("Safe copy") &&
+                blockedAnchor &&
+                !blockedAnchor.hasAttribute("href") &&
+                !blockedSink.querySelector("script, svg, [onclick]");
+            const asciiWhitespaceAnchors =
+                asciiWhitespaceSink.querySelectorAll("a");
+            const asciiWhitespacePass =
+                asciiWhitespaceAnchors.length === 2 &&
+                [...asciiWhitespaceAnchors].every(
+                    (anchor) => !anchor.hasAttribute("href"),
+                );
+
+            document.querySelector("#public-result").textContent =
+                allowedPass && blockedPass && asciiWhitespacePass
+                    ? "PASS — allowed formatting survived and executable content was removed."
+                    : "FAIL — public sink contract mismatch.";
+
+            const adminModel = ref({
+                html: "<p>Safe custom HTML</p>",
+                js: "",
+            });
+
+            createApp({
+                setup() {
+                    return () =>
+                        h(CustomCodeSettings, {
+                            modelValue: adminModel.value,
+                            "onUpdate:modelValue": (value) => {
+                                adminModel.value = value;
+                            },
+                            mode: "content",
+                        });
+                },
+            }).mount("#admin-settings");
+
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+
+            const adminSettings = document.querySelector("#admin-settings");
+            const htmlTextarea = adminSettings.querySelector(
+                'textarea[aria-label="HTML Content"], textarea',
+            );
+            const adminPass =
+                htmlTextarea &&
+                !adminSettings.textContent.includes("Executed on mount") &&
+                adminSettings.querySelectorAll("textarea").length === 1;
+
+            document.querySelector("#admin-result").textContent = adminPass
+                ? "PASS — the HTML field remains and the JavaScript authoring field is absent."
+                : "FAIL — admin authoring surface mismatch.";
+
+            window.__storedHtmlEvidence = {
+                allowedHtml: allowedSink.innerHTML,
+                blockedHtml: blockedSink.innerHTML,
+                asciiWhitespaceHtml: asciiWhitespaceSink.innerHTML,
+                allowedPass,
+                blockedPass,
+                asciiWhitespacePass,
+                adminPass,
+            };
+            document.body.dataset.evidenceReady = String(
+                allowedPass && blockedPass && asciiWhitespacePass && adminPass,
+            );
+            window.scrollTo(0, 0);
+        </script>
+    </body>
+</html>

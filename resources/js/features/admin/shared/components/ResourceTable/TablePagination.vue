@@ -1,7 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { useTranslations } from '@/Composables/useTranslations';
-import { sanitizeHtml } from '@/Utils/sanitizeHtml';
 
 const { t } = useTranslations();
 
@@ -17,21 +16,6 @@ const props = defineProps({
     }
 });
 
-const cleanPaginationLabel = (label) => {
-    if (!label) return '';
-    
-    let cleaned = label;
-    if (cleaned.includes('Previous')) {
-        cleaned = cleaned.replace('Previous', t('admin.common.previous', 'Previous'));
-    }
-    if (cleaned.includes('Next')) {
-        cleaned = cleaned.replace('Next', t('admin.common.next', 'Next'));
-    }
-    
-    return cleaned;
-};
-
-const safeHtml = (value) => sanitizeHtml(cleanPaginationLabel(value));
 </script>
 
 <template>
@@ -54,8 +38,13 @@ const safeHtml = (value) => sanitizeHtml(cleanPaginationLabel(value));
                     :preserve-state="true"
                     :preserve-scroll="true"
                     :data="filters"
-                    v-html="safeHtml(link.label)"
-                />
+                    :aria-current="link.active ? 'page' : undefined"
+                    :aria-label="k === 0 ? t('admin.common.previous', 'Previous') : k === resources.links.length - 1 ? t('admin.common.next', 'Next') : undefined"
+                >
+                    <span v-if="k === 0" aria-hidden="true">‹</span>
+                    <span v-else-if="k === resources.links.length - 1" aria-hidden="true">›</span>
+                    <template v-else>{{ link.url ? link.label : '…' }}</template>
+                </Link>
             </div>
         </div>
     </div>

@@ -2,9 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class TemplateSeeder extends Seeder
 {
@@ -20,7 +18,7 @@ class TemplateSeeder extends Seeder
         ], [
             'title' => [
                 'pl' => 'Główny Nagłówek',
-                'en' => 'Main Header'
+                'en' => 'Main Header',
             ],
             'type' => 'header',
             'is_active' => true,
@@ -28,7 +26,7 @@ class TemplateSeeder extends Seeder
             'is_system' => true,
             'content' => [
                 [
-                    'id' => 'block_' . Str::random(9),
+                    'id' => 'system_header_navbar',
                     'type' => 'navbar',
                     'content' => [
                         'logo' => null,
@@ -37,9 +35,9 @@ class TemplateSeeder extends Seeder
                     'appearance' => [
                         'backgroundColor' => '#ffffff',
                         'sticky' => true,
-                    ]
-                ]
-            ]
+                    ],
+                ],
+            ],
         ]);
 
         // 2. Footer Template
@@ -49,7 +47,7 @@ class TemplateSeeder extends Seeder
         ], [
             'title' => [
                 'pl' => 'Główna Stopka',
-                'en' => 'Main Footer'
+                'en' => 'Main Footer',
             ],
             'type' => 'footer',
             'is_active' => true,
@@ -57,7 +55,7 @@ class TemplateSeeder extends Seeder
             'is_system' => true,
             'content' => [
                 [
-                    'id' => 'block_' . Str::random(9),
+                    'id' => 'system_footer_standard',
                     'type' => 'footer_standard',
                     'content' => [
                         'copyright' => '© 2024 Featherly CMS',
@@ -65,9 +63,9 @@ class TemplateSeeder extends Seeder
                     'appearance' => [
                         'backgroundColor' => '#1f2937',
                         'textColor' => '#ffffff',
-                    ]
-                ]
-            ]
+                    ],
+                ],
+            ],
         ]);
 
         // 3. Default Page Template (The "Master" Page Layout)
@@ -77,7 +75,7 @@ class TemplateSeeder extends Seeder
         ], [
             'title' => [
                 'pl' => 'Główny Szablon Strony',
-                'en' => 'Main Page Template'
+                'en' => 'Main Page Template',
             ],
             'type' => 'page',
             'is_active' => true,
@@ -85,28 +83,28 @@ class TemplateSeeder extends Seeder
             'is_system' => true,
             'content' => [
                 [
-                    'id' => 'slot_header_' . Str::random(9),
+                    'id' => 'system_page_header_slot',
                     'type' => 'header_slot',
                     'content' => [],
-                    'appearance' => []
+                    'appearance' => [],
                 ],
                 [
-                    'id' => 'slot_content_' . Str::random(9),
+                    'id' => 'system_page_content_slot',
                     'type' => 'content_slot',
                     'content' => [],
                     'appearance' => [
                         'paddingTop' => '2rem',
                         'paddingBottom' => '2rem',
-                        'container' => true
-                    ]
+                        'container' => true,
+                    ],
                 ],
                 [
-                    'id' => 'slot_footer_' . Str::random(9),
+                    'id' => 'system_page_footer_slot',
                     'type' => 'footer_slot',
                     'content' => [],
-                    'appearance' => []
-                ]
-            ]
+                    'appearance' => [],
+                ],
+            ],
         ]);
     }
 }

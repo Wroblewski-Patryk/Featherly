@@ -115,6 +115,8 @@ class SettingsManagementTest extends TestCase
 
     public function test_admin_can_record_manual_update_apply_instructions(): void
     {
+        config(['updates.auto_apply_enabled' => true]);
+
         Setting::updateOrCreate(['key' => 'preferred_update_driver'], ['value' => 'manual']);
         Setting::updateOrCreate(['key' => 'system_update_status'], ['value' => [
             'current_version' => '1.0.0',

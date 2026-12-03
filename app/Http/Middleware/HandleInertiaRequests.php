@@ -2,16 +2,17 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Page;
-use App\Models\ComposedBlock;
 use App\Models\AnimationPreset;
+use App\Models\ComposedBlock;
+use App\Models\Page;
 use App\Models\Project;
-use App\Support\SharedInertiaCache;
-use App\Support\ProjectPublicPresenter;
-use Illuminate\Support\Collection;
-use Illuminate\Http\Request;
-use Inertia\Middleware;
 use App\Models\Translation;
+use App\Services\BlockContentService;
+use App\Support\ProjectPublicPresenter;
+use App\Support\SharedInertiaCache;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -46,6 +47,8 @@ class HandleInertiaRequests extends Middleware
         $settings = [];
         $header = null;
         $footer = null;
+        $headerContent = null;
+        $footerContent = null;
         $languages = collect();
         $allProjects = collect();
         $themeConfig = null;
@@ -73,6 +76,10 @@ class HandleInertiaRequests extends Middleware
                     : \App\Models\Template::where('type', 'footer')->where('is_active', true)->first();
             });
 
+            $contentService = app(BlockContentService::class);
+            $headerContent = $header ? $contentService->resolveReferences($header->content ?: []) : null;
+            $footerContent = $footer ? $contentService->resolveReferences($footer->content ?: []) : null;
+
             $languages = \Illuminate\Support\Facades\Cache::rememberForever(SharedInertiaCache::keyLanguages(), function () {
                 return \App\Models\Language::where('is_active', true)->orderBy('is_default', 'desc')->get();
             });
@@ -91,7 +98,7 @@ class HandleInertiaRequests extends Middleware
             $archivePageIds = collect([
                 $settings['blog_page_id'] ?? null,
                 $settings['projects_page_id'] ?? null,
-            ])->filter(fn ($id) => !empty($id))->unique()->values();
+            ])->filter(fn ($id) => ! empty($id))->unique()->values();
 
             if ($archivePageIds->isNotEmpty()) {
                 $archivePages = Page::query()
@@ -105,14 +112,19 @@ class HandleInertiaRequests extends Middleware
                 ->where('is_active', true)
                 ->select(['id', 'title', 'slug', 'content', 'settings'])
                 ->orderByDesc('id')
-                ->get();
+                ->get()
+                ->map(function (ComposedBlock $block) use ($contentService) {
+                    $block->setAttribute('content', $contentService->resolveReferences($block->content ?: []));
+
+                    return $block;
+                });
 
             $animationPresetsLibrary = AnimationPreset::query()
                 ->where('is_active', true)
                 ->select(['id', 'name', 'slug', 'definition'])
                 ->orderBy('name')
                 ->get();
-            
+
             $themeColors = isset($settings['theme_colors']) ? (is_array($settings['theme_colors']) ? $settings['theme_colors'] : json_decode($settings['theme_colors'], true)) : [];
             $themeRadius = isset($settings['theme_radius']) ? (is_array($settings['theme_radius']) ? $settings['theme_radius'] : json_decode($settings['theme_radius'], true)) : [];
             $themeTypography = isset($settings['theme_typography']) ? (is_array($settings['theme_typography']) ? $settings['theme_typography'] : json_decode($settings['theme_typography'], true)) : [];
@@ -131,13 +143,13 @@ class HandleInertiaRequests extends Middleware
                         'font-sans' => 'var(--font-sans)',
                         'font-serif' => 'var(--font-serif)',
                         'font-mono' => 'var(--font-mono)',
-                    ]
+                    ],
                 ],
                 // Add defaults for DynamicBlock to use
                 'block_defaults' => [
                     'paragraph' => ['fontSize' => '1.125rem', 'lineHeight' => '1.75'],
                     'heading' => ['fontWeight' => '900', 'letterSpacing' => '-0.05em'],
-                ]
+                ],
             ];
 
             $storedThemeConfig = $settings['theme_config'] ?? null;
@@ -152,24 +164,25 @@ class HandleInertiaRequests extends Middleware
 
 
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning("Database connection failed in HandleInertiaRequests: " . $e->getMessage());
+            \Illuminate\Support\Facades\Log::warning('Database connection failed in HandleInertiaRequests: '.$e->getMessage());
         }
 
         return [
             ...parent::share($request),
             'auth' => [
+                'can_search' => $request->user()?->can('search-admin') ?? false,
                 'user' => $request->user() ? [
                     'id' => $request->user()->id,
                     'name' => $request->user()->name,
                     'email' => $request->user()->email,
                     'role' => $request->user()->getRoleNames()->first(),
                     'permissions' => $request->user()->getAllPermissions()->pluck('name')->mapWithKeys(function ($permission) {
-                        return ['can_' . str_replace('-', '_', $permission) => true];
+                        return ['can_'.str_replace('-', '_', $permission) => true];
                     })->toArray(),
                 ] : null,
             ],
-            'header' => fn () => $header ? $header->content : null,
-            'footer' => fn () => $footer ? $footer->content : null,
+            'header' => fn () => $headerContent,
+            'footer' => fn () => $footerContent,
             'locale' => fn () => app()->getLocale(),
             'default_locale' => fn () => $languages->firstWhere('is_default', true)->code
                 ?? config('app.fallback_locale', 'en'),
@@ -186,6 +199,7 @@ class HandleInertiaRequests extends Middleware
                     $fallback = config('app.fallback_locale', 'en');
                     $text = $translation->getTranslation('text', $locale, false) ?: $translation->getTranslation('text', $fallback, false);
                     $carry[$translation->key] = $text;
+
                     return $carry;
                 }, []);
             }),
@@ -229,7 +243,7 @@ class HandleInertiaRequests extends Middleware
     protected function getAdminSeoContext(Request $request): array
     {
         $routeName = $request->route() ? $request->route()->getName() : '';
-        $parts = explode('.', (string)$routeName);
+        $parts = explode('.', (string) $routeName);
 
         $context = [
             'module' => null,
@@ -241,7 +255,7 @@ class HandleInertiaRequests extends Middleware
         if (count($parts) >= 2 && $parts[0] === 'admin') {
             // e.g. admin.pages.index or admin.dashboard.index
             $context['module'] = $parts[1] === 'dashboard' ? 'dashboard' : $parts[1];
-            
+
             // Handle cases where route might be admin.dashboard.index or just admin.something
             if ($parts[1] === 'dashboard' && isset($parts[2])) {
                 $context['action'] = $parts[2];
@@ -265,7 +279,7 @@ class HandleInertiaRequests extends Middleware
 
         $page = $pages->get((int) $pageId);
 
-        if (!$page) {
+        if (! $page) {
             return $fallback;
         }
 
