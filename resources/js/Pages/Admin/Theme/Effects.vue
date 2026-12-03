@@ -8,13 +8,13 @@ const { t } = useTranslations();
 
 const breadcrumbs = [
     { label: t('admin.dashboard.title', 'Dashboard'), url: route('admin.dashboard.index'), icon: markRaw(PhHouse) },
-    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.index') },
+    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.colors') },
     { label: t('admin.menu.effects', 'Effects') }
 ];
 </script>
 
 <template>
-    <ConfiguratorLayout 
+    <ConfiguratorLayout section="effects"
         :title="t('admin.theme.effects_title', 'Effects')" 
         :description="t('admin.theme.effects_desc', 'Fine-tune visual effects like shadows and blurs.')"
         :breadcrumbs="breadcrumbs">

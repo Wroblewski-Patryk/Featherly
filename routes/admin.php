@@ -63,6 +63,7 @@ Route::middleware('permission:manage-settings')->group(function () {
     Route::resource('translations', \App\Http\Controllers\Admin\TranslationController::class)->except(['show']);
     Route::resource('languages', \App\Http\Controllers\Admin\LanguageController::class)->except(['show']);
     Route::resource('forms', \App\Http\Controllers\Admin\FormController::class)->except(['show']);
+    Route::get('templates/popups', [\App\Http\Controllers\Admin\TemplateController::class, 'popups'])->name('templates.popups.index');
     Route::resource('templates', \App\Http\Controllers\Admin\TemplateController::class)->except(['show']);
     Route::resource('blocks', \App\Http\Controllers\Admin\ComposedBlockController::class)->except(['show']);
     Route::resource('composed-blocks', \App\Http\Controllers\Admin\ComposedBlockController::class)->except(['show']);
@@ -82,6 +83,9 @@ Route::middleware('permission:manage-settings')->group(function () {
         Route::get('sizes', [\App\Http\Controllers\Admin\ThemeController::class, 'sizes'])->name('sizes');
         Route::get('typography', [\App\Http\Controllers\Admin\ThemeController::class, 'typography'])->name('typography');
         Route::get('effects', [\App\Http\Controllers\Admin\ThemeController::class, 'effects'])->name('effects');
+        Route::get('blocks', [\App\Http\Controllers\Admin\ThemeController::class, 'blocks'])->name('blocks');
+        Route::get('blocks/{blockType}/edit', [\App\Http\Controllers\Admin\ThemeController::class, 'editBlock'])->name('blocks.edit');
+        Route::patch('blocks/{blockType}', [\App\Http\Controllers\Admin\ThemeController::class, 'updateBlock'])->name('blocks.update');
         Route::post('/', [\App\Http\Controllers\Admin\ThemeController::class, 'store'])->name('store');
     });
 });

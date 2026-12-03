@@ -13,6 +13,11 @@
         >
             <template #info>
                 <div class="flex flex-col gap-6">
+                    <PopupRulesSettings v-if="form.type === 'popup'" :rules="form.popup_rules" :id="template?.id"
+                        :errors="form.errors" v-model:enabled="form.is_active" />
+                    <button v-if="form.type === 'popup'" type="button" class="btn btn-sm btn-outline" @click="previewOpen = true">
+                        {{ t({ pl: 'Podgląd okna', en: 'Preview popup' }) }}
+                    </button>
                     <div class="space-y-4">
                         <div class="form-control">
                             <label class="label pt-0"><span class="label-text text-xs font-bold opacity-60">{{ t('admin.common.name', 'Name') }}</span></label>
@@ -56,11 +61,12 @@
                     <div class="space-y-4">
                         <div class="form-control">
                             <label class="label pt-0"><span class="label-text text-xs font-bold opacity-60">{{ t('admin.templates.type', 'Template Type') }}</span></label>
-                            <select v-model="form.type" class="select select-bordered select-sm focus:select-primary w-full">
+                            <select v-model="form.type" :disabled="form.type === 'popup'" class="select select-bordered select-sm focus:select-primary w-full">
                                 <option value="header">{{ t('admin.templates.type_header', 'Header') }}</option>
                                 <option value="footer">{{ t('admin.templates.type_footer', 'Footer') }}</option>
                                 <option value="sidebar">{{ t('admin.templates.type_sidebar', 'Sidebar') }}</option>
                                 <option value="page">{{ t('admin.templates.type_page', 'Page Template') }}</option>
+                                <option v-if="form.type === 'popup'" value="popup">{{ t({ pl: 'Popup', en: 'Popup' }) }}</option>
                             </select>
                         </div>
                     </div>
@@ -223,6 +229,9 @@
                 </div>
             </div>
         </div>
+        <PopupDialog v-if="previewOpen" :title="form.title[activeLocale]" :preview="true" @close="previewOpen = false">
+            <div inert><DynamicBlock v-for="block in store.blocks" :key="block.id" :block="block" /></div>
+        </PopupDialog>
     </AdminLayout>
 </template>
 
@@ -236,6 +245,9 @@ import {
 } from '@phosphor-icons/vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import BlockBuilder from '@/features/admin/block-builder/components/BlockBuilderMain.vue';
+import DynamicBlock from '@/features/admin/block-builder/components/DynamicBlock.vue';
+import PopupDialog from '@/Components/PopupDialog.vue';
+import PopupRulesSettings from './PopupRulesSettings.vue';
 import { useForm, usePage, router } from '@inertiajs/vue3';
 import { useBlockBuilderStore } from '@/features/admin/block-builder/store/useBlockBuilderStore';
 import { useToastStore } from '@/Stores/useToastStore';
@@ -306,6 +318,8 @@ const form = useForm({
     content: props.template?.content || [],
     optimistic_lock: props.template?.updated_at || null,
     is_default: props.template?.is_default ?? false,
+    is_active: props.template?.is_active ?? true,
+    popup_rules: { scope: 'all', paths: [], trigger: 'manual', delay: 5, scroll: 50, frequency: 'session', ...props.template?.popup_rules },
     // SEO Fields
     meta_title: isObject(props.template?.meta_title) ? props.template.meta_title : getEmptyLocales(),
     meta_description: isObject(props.template?.meta_description) ? props.template.meta_description : getEmptyLocales(),
@@ -316,6 +330,7 @@ const form = useForm({
 });
 
 const previewUrl = computed(() => null);
+const previewOpen = ref(false);
 
 const generateSlug = (text) => {
     if (!text) return '';

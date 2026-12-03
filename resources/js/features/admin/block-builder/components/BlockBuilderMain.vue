@@ -35,7 +35,7 @@
 
             <!-- Sidebar Toggle Controls -->
             <template #sidebars>
-                <div class="join bg-base-200/50 p-0.5 rounded-lg">
+                <div v-if="!appearanceBlock" class="join bg-base-200/50 p-0.5 rounded-lg">
                     <button @click="showLeftSidebar = !showLeftSidebar" class="btn btn-xs join-item h-7 px-2.5 gap-2 border-none" :class="showLeftSidebar ? 'btn-primary' : 'btn-ghost opacity-60'" :title="t('admin.builder.toggle_palette', 'Toggle Block Palette')">
                         <PhCube weight="bold" class="w-3.5 h-3.5" />
                     </button>
@@ -50,6 +50,8 @@
 
             <!-- 3D & Layers Tools -->
             <template #tools>
+                <button type="button" class="btn btn-xs btn-ghost" :aria-pressed="canvasDark"
+                    @click="canvasDark = !canvasDark">{{ canvasDark ? t({ pl: 'Ciemne płótno', en: 'Dark canvas' }) : t({ pl: 'Jasne płótno', en: 'Light canvas' }) }}</button>
                 <button @click="store.isDepthView = !store.isDepthView" class="btn btn-xs h-7 px-2.5 gap-2 rounded-lg border-none" :class="store.isDepthView ? 'btn-primary' : 'bg-base-200/50 btn-ghost opacity-60 hover:opacity-100'" :title="t('admin.builder.toggle_3d', 'Toggle 3D View')">
                     <PhStack weight="bold" class="w-3.5 h-3.5" />
                 </button>
@@ -84,7 +86,7 @@
             <!-- Left Sidebar: Block Palette -->
             <div 
                 class="bg-base-100 border-r border-white/5 flex flex-col z-10 shadow-xl transition-all duration-300"
-                :class="showLeftSidebar ? 'w-80' : 'w-0 overflow-hidden border-r-0'"
+                v-if="!appearanceBlock" :class="showLeftSidebar ? 'w-80' : 'w-0 overflow-hidden border-r-0'"
             >
                 <SidebarPanelHeader
                     :icon="PhCube"
@@ -112,7 +114,7 @@
                                 <template #item="{ element }">
                                     <BlockPaletteTile
                                         :icon-component="iconMap[element.icon] || iconMap.PhCube"
-                                        :label="element.label"
+                                        :label="element.type === 'map' ? t({ pl: 'Mapa', en: 'Map', de: 'Karte', fr: 'Carte' }) : element.label"
                                         @add="store.addBlock(element.type)"
                                     />
                                 </template>
@@ -158,9 +160,10 @@
                             },
                             viewport === 'custom' ? { minHeight: `${customHeight}px` } : {}
                         ]"
-                        data-theme="light">
+                        data-featherly-canvas :data-theme="canvasDark ? 'dark' : 'light'">
                         <slot name="canvas-header"></slot>
-                        <draggable 
+                        <div v-if="appearanceBlock" class="p-6" inert><DynamicBlock :block="appearanceBlock" :read-only-preview="true" /></div>
+                        <draggable v-else
                             v-model="blocks" 
                             :group="'admin.blocks'"
                             item-key="id"
@@ -173,7 +176,7 @@
                             </template>
                         </draggable>
 
-                        <div v-if="store.blocks.length === 0" class="absolute inset-x-0 top-32 flex flex-col items-center justify-center pointer-events-none">
+                        <div v-if="!appearanceBlock && store.blocks.length === 0" class="absolute inset-x-0 top-32 flex flex-col items-center justify-center pointer-events-none">
                             <PhStack weight="thin" class="w-12 h-12 mb-4 opacity-10 text-base-content" />
                             <p class="text-[10px] font-black uppercase tracking-widest opacity-30">{{ t('admin.builder.drag_blocks_here', 'Drag blocks here') }}</p>
                         </div>
@@ -203,10 +206,11 @@
 
             <div 
                 class="bg-base-100 border-l border-white/5 overflow-hidden z-10 shadow-2xl transition-all duration-300"
-                :class="store.showRightSidebar ? 'w-[360px]' : 'w-0 border-l-0'"
+                :class="appearanceBlock || store.showRightSidebar ? 'w-[360px]' : 'w-0 border-l-0'"
             >
                 <div class="w-[360px] h-full flex flex-col">
-                    <BlockBuilderSidebar 
+                    <slot v-if="appearanceBlock" name="appearance"></slot>
+                    <BlockBuilderSidebar v-else
                         :menus="menus" 
                         :templates="templates" 
                         :saving="saving"
@@ -367,6 +371,7 @@ const iconMap = {
 };
 
 const props = defineProps({
+    appearanceBlock: Object,
     title: { type: [String, Object], default: 'Untitled' },
     moduleLabel: { type: String, default: '' },
     categories: { type: Array, default: () => [] },
@@ -379,6 +384,7 @@ const props = defineProps({
     useViewportMinHeight: { type: Boolean, default: false },
     autosaveIntervalMinutes: { type: Number, default: null }
 });
+const canvasDark = ref(false);
 
 
 provide('isEditor', true);
@@ -704,7 +710,7 @@ const startAutosave = () => {
 };
 
 onMounted(() => {
-    window.addEventListener('keydown', handleKeyDown);
+    if (!props.appearanceBlock) window.addEventListener('keydown', handleKeyDown);
 
     store.initLocales(page.props.languages, page.props.locale);
 

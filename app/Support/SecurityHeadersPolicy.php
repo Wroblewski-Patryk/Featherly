@@ -74,6 +74,7 @@ final class SecurityHeadersPolicy
             "base-uri 'self'",
             "object-src 'none'",
             "frame-ancestors 'self'",
+            "frame-src 'self' https://www.google.com/maps/embed https://www.openstreetmap.org/export/embed.html",
             "form-action 'self'",
             'script-src '.implode(' ', array_unique($scriptSources)),
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",

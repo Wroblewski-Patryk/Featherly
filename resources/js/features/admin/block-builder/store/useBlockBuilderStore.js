@@ -102,6 +102,7 @@ export const useBlockBuilderStore = defineStore('blockBuilder', {
                     { type: 'icon', label: 'Icon', icon: 'PhStar' },
                     { type: 'image', label: 'Image', icon: 'PhImage' },
                     { type: 'video', label: 'Video', icon: 'PhVideoCamera' },
+                    { type: 'map', label: 'Map', icon: 'PhNavigationArrow' },
                 ]
             },
             {
@@ -304,6 +305,7 @@ export const useBlockBuilderStore = defineStore('blockBuilder', {
                 divider: { text: 'OR' },
                 image: { media_id: null, url: 'https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp', alt: '', caption: '' },
                 video: { url: '', autoplay: false, controls: true },
+                map: { provider: 'link', address: '', latitude: '', longitude: '', zoom: 15, height: 360, embed: '' },
                 icon: { icon: 'ph:PhStar', size: '2rem', color: '' },
 
                 // 6. Navigation

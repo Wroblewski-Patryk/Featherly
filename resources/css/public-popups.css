@@ -1,0 +1,11 @@
+html:has(dialog.featherly-popup[open]) {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.featherly-popup,
+    dialog.featherly-popup .modal-box {
+        animation: none !important;
+        transition: none !important;
+    }
+}

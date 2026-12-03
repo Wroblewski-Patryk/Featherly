@@ -36,6 +36,7 @@ class TaxonomyController extends Controller
         $contentService = app(BlockContentService::class);
 
         return Inertia::render('Blog/Index', [
+            'public_popups' => fn () => app(\App\Services\PublicPopups::class)->forRequest(request()),
             'posts' => $posts,
             'taxonomy' => $taxonomy,
             'header' => $templates['header'] ? ['content' => $contentService->resolveReferences($templates['header']->content ?: [])] : null,

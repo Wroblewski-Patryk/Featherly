@@ -1,0 +1,43 @@
+{
+  "options": {
+    "componentTone": ["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"],
+    "componentSurface": ["base-100", "base-200", "base-300", "transparent"],
+    "componentCorners": ["square", "small", "theme", "large", "pill"],
+    "componentShadow": ["none", "small", "medium", "large"],
+    "componentSize": ["xs", "sm", "md", "lg", "xl"],
+    "componentVariant": ["solid", "soft", "outline", "dash", "ghost", "link"],
+    "tableStripes": ["striped", "plain"],
+    "tabsVariant": ["border", "lift", "box", "plain"],
+    "componentDirection": ["horizontal", "vertical"],
+    "fieldSurface": ["outlined", "filled"]
+  },
+  "groups": {
+    "action": {"fields":["componentTone","componentVariant","componentSize","componentCorners","componentShadow"]},
+    "badge": {"fields":["componentTone","componentVariant","componentSize","componentCorners"],"variants":["solid","soft","outline","dash","ghost"]},
+    "alert": {"fields":["componentTone","componentVariant","componentCorners","componentShadow"],"tones":["info","success","warning","error"],"variants":["solid","soft","outline","dash"]},
+    "surface": {"fields":["componentSurface","componentCorners","componentShadow"]},
+    "accentSurface": {"fields":["componentTone","componentSurface","componentCorners","componentShadow"]},
+    "accent": {"fields":["componentTone"]},
+    "sizedAccent": {"fields":["componentTone","componentSize"]},
+    "media": {"fields":["componentCorners","componentShadow"]},
+    "avatar": {"fields":["componentSize","componentCorners","componentShadow"]},
+    "table": {"fields":["componentSurface","componentSize","tableStripes"]},
+    "tabs": {"fields":["tabsVariant","componentSize","componentSurface"]},
+    "steps": {"fields":["componentTone","componentDirection"]},
+    "field": {"fields":["componentTone","componentSize","fieldSurface"]},
+    "choice": {"fields":["componentTone","componentSize"]}
+  },
+  "profiles": {
+    "button":"action", "form_submit":"action", "dropdown":"action",
+    "badge":"badge", "alert":"alert", "avatar":"avatar",
+    "card":"surface", "quote":"accentSurface", "accordion":"surface", "collapse_section":"surface",
+    "drawer":"surface", "modal":"surface", "navbar":"surface", "menu":"surface",
+    "mockup_browser":"surface", "mockup_phone":"surface", "mockup_window":"surface", "mockup_code":"surface",
+    "stat":"accentSurface", "chat":"accentSurface", "timeline":"accent", "divider":"accent",
+    "countdown":"sizedAccent", "icon":"sizedAccent", "swap":"sizedAccent", "progress":"sizedAccent", "radial_progress":"sizedAccent",
+    "image":"media", "carousel":"media", "gallery":"media", "video":"media", "diff":"media",
+    "table":"table", "tabs":"tabs", "steps":"steps",
+    "text_input":"field", "textarea":"field", "select":"field", "file_input":"field",
+    "checkbox":"choice", "radio":"choice", "toggle":"choice", "range":"choice", "rating":"choice"
+  }
+}

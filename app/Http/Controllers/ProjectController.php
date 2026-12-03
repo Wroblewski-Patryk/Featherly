@@ -61,6 +61,7 @@ class ProjectController extends Controller
             $templates = $this->resolveTemplates();
 
             return Inertia::render('Public/Project', [
+                'public_popups' => fn () => $project->status === 'published' ? app(\App\Services\PublicPopups::class)->forRequest(request()) : [],
                 'project' => $projectData,
                 'header' => $templates['header'] ? ['content' => $contentService->resolveReferences($templates['header']->content ?: [])] : null,
                 'footer' => $templates['footer'] ? ['content' => $contentService->resolveReferences($templates['footer']->content ?: [])] : null,

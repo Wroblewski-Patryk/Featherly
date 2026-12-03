@@ -7,6 +7,7 @@ const contentDisabledByType = new Set([
 ]);
 
 const advancedDisabledByType = new Set([
+    'map',
     'paragraph',
     'text_rotate',
     'content_slot',

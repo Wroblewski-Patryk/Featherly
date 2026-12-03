@@ -146,10 +146,7 @@ class HandleInertiaRequests extends Middleware
                     ],
                 ],
                 // Add defaults for DynamicBlock to use
-                'block_defaults' => [
-                    'paragraph' => ['fontSize' => '1.125rem', 'lineHeight' => '1.75'],
-                    'heading' => ['fontWeight' => '900', 'letterSpacing' => '-0.05em'],
-                ],
+                'block_defaults' => [],
             ];
 
             $storedThemeConfig = $settings['theme_config'] ?? null;
@@ -160,6 +157,13 @@ class HandleInertiaRequests extends Middleware
             $themeConfig = is_array($storedThemeConfig)
                 ? array_replace_recursive($legacyThemeConfig, $storedThemeConfig)
                 : $legacyThemeConfig;
+            if (is_array($settings['theme_colors'] ?? null)) {
+                $themeConfig['globals']['colors'] = \App\Support\ThemeAppearance::palette($themeColors);
+            }
+            $themeConfig['block_defaults'] = array_replace_recursive(
+                \App\Support\ThemeBlockAppearance::runtimeDefaults(),
+                \App\Support\ThemeBlockAppearance::normalize($themeConfig['block_defaults']),
+            );
 
 
 

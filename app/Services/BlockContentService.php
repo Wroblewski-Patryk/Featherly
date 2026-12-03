@@ -41,7 +41,7 @@ class BlockContentService
                 $templateId = $block['content']['template_id'] ?? null;
                 if ($templateId) {
                     $template = $templateMap[(int) $templateId] ?? null;
-                    if ($template) {
+                    if ($template && $template->type !== Template::TYPE_POPUP) {
                         $block['content']['template_content'] = $this->resolveReferencesRecursively($template->content ?: [], $depth + 1, $templateMap);
                         $block['content']['template_title'] = $template->title;
                     }
@@ -91,6 +91,7 @@ class BlockContentService
 
             $templates = Template::query()
                 ->whereIn('id', $missingIds)
+                ->where('type', '!=', Template::TYPE_POPUP)
                 ->get()
                 ->keyBy('id');
 

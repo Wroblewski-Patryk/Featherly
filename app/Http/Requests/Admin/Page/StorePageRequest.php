@@ -41,10 +41,10 @@ class StorePageRequest extends FormRequest
             'og_image.*' => 'nullable|string',
             'seo_index' => 'nullable|boolean',
             'seo_follow' => 'nullable|boolean',
-            'header_override_id' => 'nullable|exists:templates,id',
-            'footer_override_id' => 'nullable|exists:templates,id',
-            'sidebar_override_id' => 'nullable|exists:templates,id',
-            'template_id' => 'nullable|exists:templates,id',
+            'header_override_id' => 'nullable|exists:templates,id,type,header',
+            'footer_override_id' => 'nullable|exists:templates,id,type,footer',
+            'sidebar_override_id' => 'nullable|exists:templates,id,type,sidebar',
+            'template_id' => 'nullable|exists:templates,id,type,page',
         ];
     }
 

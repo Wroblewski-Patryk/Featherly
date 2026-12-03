@@ -14,12 +14,17 @@ import { sanitizeHtml } from '@/Utils/sanitizeHtml';
 import { getResponsiveSpacingValue, normalizeBreakpoint, resolveBreakpointFromWidth } from '@/features/admin/block-builder/utils/responsiveSpacing';
 import { IconRenderer } from '@/features/admin/icons';
 import moment from 'moment';
+import MapLocation from './MapLocation.vue';
 
-const props = defineProps(['block']);
+const props = defineProps({ block: Object, readOnlyPreview: Boolean });
 const page = usePage();
 const toast = useToastStore();
 const store = useBlockBuilderStore();
-const isEditor = inject('isEditor', false);
+const parentEditor = inject('isEditor', false);
+const isEditor = parentEditor && !props.readOnlyPreview;
+if (props.readOnlyPreview) provide('isEditor', false);
+const popupPreview = inject('popupPreview', false);
+const previewDefaults = inject('appearancePreviewDefaults', null);
 const builderViewport = inject('builderViewport', null);
 
 // Safe reactive injection handles both refs and plain values
@@ -179,10 +184,10 @@ const resolveMediaUrl = (value) => {
 const styleObj = computed(() => {
     const s = props.block.settings || {};
     const l = s.layout || {};
-    const st = s.style || {};
+    const st = { ...(previewDefaults?.[props.block.type] ?? page.props.theme_config?.block_defaults?.[props.block.type]), ...s.style };
     
     // Get theme defaults for this specific block type
-    const themeDefaults = page.props.theme_config?.block_defaults?.[props.block.type] || {};
+    const themeDefaults = previewDefaults?.[props.block.type] ?? page.props.theme_config?.block_defaults?.[props.block.type] ?? {};
 
     let fillStyles = {};
 
@@ -311,7 +316,12 @@ const styleObj = computed(() => {
         
         // Effects
         opacity: st.opacity !== undefined ? st.opacity : themeDefaults.opacity,
-        boxShadow: st.boxShadow,
+        boxShadow: st.boxShadow || ({
+            none: 'none',
+            small: 'var(--featherly-shadow-sm, var(--shadow-sm))',
+            medium: 'var(--featherly-shadow-md, var(--shadow-md))',
+            large: 'var(--featherly-shadow-lg, var(--shadow-lg))',
+        }[st.shadowPreset]),
         
         // Filters
         filter: [
@@ -341,7 +351,7 @@ const blockClasses = computed(() => {
     // Existing container logic
     if (props.block?.type === 'container') {
         const c = props.block?.content || {};
-        if (c.isBoxed) classes.push('container mx-auto');
+        if (c.isBoxed) classes.push('container featherly-boxed mx-auto');
         if (c.layoutType === 'flex' && c.flexConfig) {
             classes.push('flex');
             classes.push(c.flexConfig.direction === 'row' ? 'flex-row' : 'flex-col');
@@ -355,7 +365,7 @@ const containerClasses = computed(() => {
     const c = props.block?.content || {};
     let classes = [];
 
-    if (c.isBoxed) classes.push('container mx-auto');
+    if (c.isBoxed) classes.push('container featherly-boxed mx-auto');
 
     if (c.layoutType === 'flex' && c.flexConfig) {
         classes.push('flex');
@@ -645,6 +655,8 @@ const safeHtml = (value) => sanitizeHtml(String(value ?? ''));
             </div>
         </div>
 
+        <MapLocation v-else-if="block.type === 'map'" :content="{ ...resolvedContent, address: t(block.content?.address) }"
+            :locale="isEditor ? store.editingLocale : page.props.locale" :preview="isEditor || props.readOnlyPreview || popupPreview || page.props.page?.status === 'draft'" :page-url="page.url" />
         <div v-else-if="block.type === 'custom_code'" class="w-full">
             <div v-html="safeHtml(resolvedContent.html)"></div>
         </div>

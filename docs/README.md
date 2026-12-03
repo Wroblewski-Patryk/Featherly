@@ -52,6 +52,9 @@
 - `modules/system-modules.md`
 - `modules/module-doc-status-index.md`
 - `modules/module-deep-dive-template.md`
+- `modules/theme-appearance.md`
+- `modules/popups.md`
+- `modules/map-block.md`
 
 ## Planning
 - `planning/mvp-execution-plan.md`

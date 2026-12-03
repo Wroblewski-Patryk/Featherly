@@ -1,0 +1,173 @@
+[
+  {
+    "id": "typography",
+    "label": "Typography",
+    "icon": "PhTextT",
+    "blocks": [
+      {"type":"paragraph","label":"Paragraph","icon":"PhTextAa"},
+      {"type":"heading","label":"Heading","icon":"PhTextHOne"},
+      {"type":"list","label":"List","icon":"PhListBullets"},
+      {"type":"quote","label":"Quote","icon":"PhQuotes"},
+      {"type":"text_rotate","label":"Text Rotate","icon":"PhArrowsClockwise"},
+      {"type":"custom_code","label":"Safe HTML","icon":"PhCode"}
+    ]
+  },
+  {
+    "id": "actions",
+    "label": "Actions",
+    "icon": "PhCursorClick",
+    "blocks": [
+      {"type":"button","label":"Button","icon":"PhHandPointing"},
+      {"type":"dropdown","label":"Dropdown","icon":"PhCaretDown"},
+      {"type":"modal","label":"Modal","icon":"PhBrowsers"},
+      {"type":"swap","label":"Swap","icon":"PhArrowsLeftRight"}
+    ]
+  },
+  {
+    "id": "data_display",
+    "label": "Data Display",
+    "icon": "PhDesktop",
+    "blocks": [
+      {"type":"accordion","label":"Accordion","icon":"PhListDashes"},
+      {"type":"avatar","label":"Avatar","icon":"PhUserCircle"},
+      {"type":"badge","label":"Badge","icon":"PhCertificate"},
+      {"type":"card","label":"Card","icon":"PhIdentificationCard"},
+      {"type":"carousel","label":"Carousel","icon":"PhSlidersHorizontal"},
+      {"type":"chat","label":"Chat","icon":"PhChats"},
+      {"type":"countdown","label":"Countdown","icon":"PhTimer"},
+      {"type":"diff","label":"Diff","icon":"PhCircleHalf"},
+      {"type":"stat","label":"Stat","icon":"PhChartLineUp"},
+      {"type":"table","label":"Table","icon":"PhTable"},
+      {"type":"timeline","label":"Timeline","icon":"PhListDashes"}
+    ]
+  },
+  {
+    "id": "feedback",
+    "label": "Feedback",
+    "icon": "PhWarningCircle",
+    "blocks": [
+      {"type":"alert","label":"Alert","icon":"PhWarning"},
+      {"type":"progress","label":"Progress","icon":"PhListChecks"},
+      {"type":"radial_progress","label":"Radial","icon":"PhCircleNotch"}
+    ]
+  },
+  {
+    "id": "data_input",
+    "label": "Data Input",
+    "icon": "PhPencilSimple",
+    "blocks": [
+      {"type":"form","label":"Form Container","icon":"PhFiles"},
+      {"type":"text_input","label":"Text Input","icon":"PhTextT"},
+      {"type":"textarea","label":"Textarea","icon":"PhTextAlignLeft"},
+      {"type":"select","label":"Select","icon":"PhListNumbers"},
+      {"type":"checkbox","label":"Checkbox","icon":"PhCheckSquare"},
+      {"type":"radio","label":"Radio","icon":"PhRadioButton"},
+      {"type":"toggle","label":"Toggle","icon":"PhToggleRight"},
+      {"type":"range","label":"Range","icon":"PhSlidersHorizontal"},
+      {"type":"rating","label":"Rating","icon":"PhStarHalf"},
+      {"type":"form_submit","label":"Submit button","icon":"PhPaperPlaneTilt"}
+    ],
+    "editors": [
+      "forms"
+    ]
+  },
+  {
+    "id": "layout",
+    "label": "Layout",
+    "icon": "PhColumns",
+    "blocks": [
+      {"type":"container","label":"Container","icon":"PhBoundingBox"},
+      {"type":"divider","label":"Divider","icon":"PhMinus"},
+      {"type":"collapse_section","label":"Collapsible section","icon":"PhCaretDown"},
+      {"type":"data_loop","label":"Data loop","icon":"PhArrowsClockwise","editors":["blocks"]}
+    ]
+  },
+  {
+    "id": "media",
+    "label": "Media",
+    "icon": "PhImage",
+    "blocks": [
+      {"type":"icon","label":"Icon","icon":"PhStar"},
+      {"type":"image","label":"Image","icon":"PhImage"},
+      {"type":"video","label":"Video","icon":"PhVideoCamera"},
+      {"type":"map","label":"Map","icon":"PhMapPin"}
+    ]
+  },
+  {
+    "id": "navigation",
+    "label": "Navigation",
+    "icon": "PhNavigationArrow",
+    "blocks": [
+      {"type":"breadcrumbs","label":"Breadcrumbs","icon":"PhDotsThree"},
+      {"type":"menu","label":"Menu","icon":"PhList"},
+      {"type":"navbar","label":"Navbar","icon":"PhBrowser"},
+      {"type":"steps","label":"Steps","icon":"PhFootprints"},
+      {"type":"tabs","label":"Tabs","icon":"PhFolder"},
+      {"type":"drawer","label":"Drawer","icon":"PhSidebarSimple"}
+    ]
+  },
+  {
+    "id": "mockup",
+    "label": "Mockup",
+    "icon": "PhDesktop",
+    "blocks": [
+      {"type":"mockup_browser","label":"Browser","icon":"PhBrowser"},
+      {"type":"mockup_code","label":"Code","icon":"PhTerminal"},
+      {"type":"mockup_phone","label":"Phone","icon":"PhDeviceMobile"},
+      {"type":"mockup_window","label":"Window","icon":"PhAppWindow"}
+    ]
+  },
+  {
+    "id": "building",
+    "label": "Building",
+    "icon": "PhCube",
+    "blocks": [
+      {"type":"template_reference","label":"Template Part","icon":"PhLayout"},
+      {
+        "type": "content_slot",
+        "label": "Content Slot",
+        "icon": "PhSquare",
+        "template_types": [
+          "page"
+        ]
+      },
+      {
+        "type": "header_slot",
+        "label": "Header Slot",
+        "icon": "PhArrowUp",
+        "template_types": [
+          "page"
+        ]
+      },
+      {
+        "type": "footer_slot",
+        "label": "Footer Slot",
+        "icon": "PhArrowDown",
+        "template_types": [
+          "page"
+        ]
+      },
+      {
+        "type": "sidebar_slot",
+        "label": "Sidebar Slot",
+        "icon": "PhSidebars",
+        "template_types": [
+          "page"
+        ]
+      }
+    ],
+    "editors": [
+      "templates"
+    ]
+  },
+  {
+    "id": "extended",
+    "label": "System blocks",
+    "icon": "PhPlusCircle",
+    "blocks": [
+      {"type":"posts_list","label":"Posts","icon":"PhArticle"},
+      {"type":"form_embed","label":"Form","icon":"PhFiles"},
+      {"type":"projects_list","label":"Projects","icon":"PhBriefcase"}
+    ]
+  }
+]

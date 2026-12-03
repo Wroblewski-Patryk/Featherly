@@ -8,7 +8,8 @@ import { useTranslations } from '@/Composables/useTranslations';
 
 const { t } = useTranslations();
 
-const props = defineProps(['templates']);
+const props = defineProps({ templates: Object, popupsOnly: Boolean });
+const popupTitle = () => t({ pl: 'Popupy', en: 'Popups' });
 const pageProps = usePage().props;
 const fallbackLocale = computed(() => {
     return pageProps.default_locale
@@ -23,7 +24,8 @@ const deleteForm = useForm({});
 
 const breadcrumbs = [
     { label: t('admin.dashboard.title', 'Dashboard'), url: route('admin.dashboard.index'), icon: markRaw(PhHouse) },
-    { label: t('admin.menu.templates', 'Templates') }
+    { label: t('admin.menu.templates', 'Templates'), url: props.popupsOnly ? route('admin.templates.index') : undefined },
+    ...(props.popupsOnly ? [{ label: popupTitle() }] : []),
 ];
 
 const columns = [
@@ -40,18 +42,18 @@ function deleteTemplate(item) {
 </script>
 
 <template>
-    <Head :title="t('admin.templates.management_title', 'Manage Templates')" />
+    <Head :title="popupsOnly ? popupTitle() : t('admin.templates.management_title', 'Manage Templates')" />
     <AdminLayout>
         <ResourceTable
-            :title="t('admin.menu.templates', 'Templates')"
-            :description="t('admin.templates.description', 'Reusable layouts for headers, footers, and global sections.')"
+            :title="popupsOnly ? popupTitle() : t('admin.menu.templates', 'Templates')"
+            :description="popupsOnly ? t({ pl: 'Twórz okna i ustawiaj reguły ich wyświetlania.', en: 'Build popups and configure their display rules.' }) : t('admin.templates.description', 'Reusable layouts for headers, footers, and global sections.')"
             :icon="markRaw(PhLayout)"
             :breadcrumbs="breadcrumbs"
             :resources="templates"
             :columns="columns"
-            :create-route="route('admin.templates.create')"
-            :create-label="t('admin.templates.create_btn', 'Create Template')"
-            persistence-key="templates"
+            :create-route="route('admin.templates.create', popupsOnly ? { type: 'popup' } : {})"
+            :create-label="popupsOnly ? t({ pl: 'Utwórz popup', en: 'Create popup' }) : t('admin.templates.create_btn', 'Create Template')"
+            :persistence-key="popupsOnly ? 'popups' : 'templates'"
             ref="tableRef"
             @delete-confirmed="deleteTemplate"
         >

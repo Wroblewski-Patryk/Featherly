@@ -8,13 +8,13 @@ const { t } = useTranslations();
 
 const breadcrumbs = [
     { label: t('admin.dashboard.title', 'Dashboard'), url: route('admin.dashboard.index'), icon: markRaw(PhHouse) },
-    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.index') },
+    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.colors') },
     { label: t('admin.menu.sizes', 'Sizes & Metrics') }
 ];
 </script>
 
 <template>
-    <ConfiguratorLayout 
+    <ConfiguratorLayout section="sizes"
         :title="t('admin.theme.sizes_title', 'Sizes & Metrics')" 
         :description="t('admin.theme.sizes_desc', 'Configure border radius for UI elements and the maximum width for the website container.')"
         :breadcrumbs="breadcrumbs">

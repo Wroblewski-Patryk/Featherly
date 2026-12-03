@@ -1,125 +1,48 @@
 <script setup>
-import { onMounted, onUnmounted, watch } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { useTranslations } from '@/Composables/useTranslations';
+import { syncThemeGoogleFonts } from '@/Utils/themeGoogleFonts';
+import { commonThemeVariables, siteMode, themeDeclarations } from '@/Utils/themeAppearance';
 
-// Rough conversion from HEX to HSL space for DaisyUI
-const hexToHsl = (hex) => {
-    if (!hex) return '';
-    let r = 0, g = 0, b = 0;
-    if (hex.length === 4) {
-        r = parseInt(hex[1] + hex[1], 16);
-        g = parseInt(hex[2] + hex[2], 16);
-        b = parseInt(hex[3] + hex[3], 16);
-    } else if (hex.length === 7) {
-        r = parseInt(hex[1] + hex[2], 16);
-        g = parseInt(hex[3] + hex[4], 16);
-        b = parseInt(hex[5] + hex[6], 16);
-    }
-    r /= 255; g /= 255; b /= 255;
-    let cmin = Math.min(r,g,b),
-        cmax = Math.max(r,g,b),
-        delta = cmax - cmin,
-        h = 0, s = 0, l = 0;
-
-    if (delta == 0) h = 0;
-    else if (cmax == r) h = ((g - b) / delta) % 6;
-    else if (cmax == g) h = (b - r) / delta + 2;
-    else h = (r - g) / delta + 4;
-
-    h = Math.round(h * 60);
-    if (h < 0) h += 360;
-    l = (cmax + cmin) / 2;
-    s = delta == 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
-    s = +(s * 100).toFixed(1);
-    l = +(l * 100).toFixed(1);
-
-    // DaisyUI requires just "h s% l%"
-    return `${h} ${s}% ${l}%`;
-};
+const props = defineProps({ publicSite: Boolean });
 
 const page = usePage();
+const { t } = useTranslations();
+const fontConsent = ref(false);
+const consentKey = 'featherly:external-fonts';
 
 const generateCss = (config) => {
     if (!config || !config.globals) return '';
     
     const globals = config.globals;
-    const colors = globals.colors || {};
-    const fonts = globals.fonts || {};
-    const radius = globals.borderRadius || {};
-    const advanced = globals.advanced || {};
-    
-    // Generate advanced CSS vars dynamically
-    let advancedCssVars = '';
-    Object.entries(advanced).forEach(([key, value]) => {
-        if (value) {
-            // If it's one of the core fonts and a Google font is selected, prepend it
-            if (key === 'font-sans' && fonts.sans) {
-                advancedCssVars += `\n            --${key}: '${fonts.sans}', ${value};`;
-            } else if (key === 'font-serif' && fonts.serif) {
-                advancedCssVars += `\n            --${key}: '${fonts.serif}', ${value};`;
-            } else if (key === 'font-mono' && fonts.mono) {
-                advancedCssVars += `\n            --${key}: '${fonts.mono}', ${value};`;
-            } else {
-                advancedCssVars += `\n            --${key}: ${value};`;
-            }
-        }
-    });
+    const scope = props.publicSite ? 'html[data-featherly-site]' : '[data-featherly-canvas]';
+    const shared = commonThemeVariables(globals);
+    const sharedCss = Object.entries(shared).map(([key, value]) => `${key}:${value};`).join('');
 
-    // We override the :root elements so all themes get affected
-    // We might want to target `[data-theme]` specifically if they switch themes, but overriding :root is safer for universal application
+    const light = themeDeclarations(globals, 'light');
+    const dark = themeDeclarations(globals, 'dark');
+    const palette = props.publicSite ? `
+        html[data-featherly-site="light"] { ${light} }
+        html[data-featherly-site="dark"] { ${dark} }
+        @media (prefers-color-scheme: light) { html[data-featherly-site="system"] { ${light} } }
+        @media (prefers-color-scheme: dark) { html[data-featherly-site="system"] { ${dark} } }
+    ` : `
+        [data-featherly-canvas][data-theme="light"] { ${light} }
+        [data-featherly-canvas][data-theme="dark"] { ${dark} }
+    `;
     return `
-        :root, [data-theme] {
-            ${colors['primary'] ? `--p: ${hexToHsl(colors['primary'])};` : ''}
-            ${colors['secondary'] ? `--s: ${hexToHsl(colors['secondary'])};` : ''}
-            ${colors['accent'] ? `--a: ${hexToHsl(colors['accent'])};` : ''}
-            ${colors['neutral'] ? `--n: ${hexToHsl(colors['neutral'])};` : ''}
-            ${colors['base-100'] ? `--b1: ${hexToHsl(colors['base-100'])};` : ''}
-            ${colors['info'] ? `--in: ${hexToHsl(colors['info'])};` : ''}
-            ${colors['success'] ? `--su: ${hexToHsl(colors['success'])};` : ''}
-            ${colors['warning'] ? `--wa: ${hexToHsl(colors['warning'])};` : ''}
-            ${colors['error'] ? `--er: ${hexToHsl(colors['error'])};` : ''}
-            
-            ${radius.box ? `--rounded-box: ${radius.box};` : ''}
-            ${radius.btn ? `--rounded-btn: ${radius.btn};` : ''}
-            ${radius.badge ? `--rounded-badge: ${radius.badge};` : ''}
-            
-            ${advancedCssVars}
-        }
-
-        /* Apply fonts */
-        body { font-family: var(--font-sans); }
-        h1, h2, h3, h4, h5, h6, .card-title { font-family: var(--font-sans); }
-        code, pre, .mockup-code, kbd, samp { font-family: var(--font-mono) !important; }
+        ${scope} { ${sharedCss} }
+        ${palette}
+        ${props.publicSite ? `${scope} body` : scope} { font-family: var(--font-sans); }
+        ${shared['--featherly-container-max'] ? `${scope} .featherly-boxed { max-width: var(--featherly-container-max); }` : ''}
+        ${shared['--leading-none'] ? `${scope} .leading-none { --tw-leading: var(--leading-none); line-height: var(--leading-none); }` : ''}
+        ${shared['--leading-loose'] ? `${scope} .leading-loose { --tw-leading: var(--leading-loose); line-height: var(--leading-loose); }` : ''}
     `;
 };
 
 const loadGoogleFonts = (config) => {
-    if (!config || !config.globals || !config.globals.fonts) return;
-    const fonts = config.globals.fonts;
-
-    let linkEl = document.getElementById('theme-google-fonts');
-    if (!linkEl) {
-        // Try to find the existing one from app.blade.php
-        linkEl = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
-        if (linkEl) {
-            linkEl.id = 'theme-google-fonts';
-        } else {
-            linkEl = document.createElement('link');
-            linkEl.id = 'theme-google-fonts';
-            linkEl.rel = 'stylesheet';
-            document.head.appendChild(linkEl);
-        }
-    }
-    
-    const sans = fonts.sans || 'Inter';
-    const serif = fonts.serif || 'Merriweather';
-    const mono = fonts.mono || 'Fira Code';
-    
-    const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(sans)}:wght@300;400;500;600;700;800&family=${encodeURIComponent(serif)}:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&family=${encodeURIComponent(mono)}:wght@300;400;500;600;700&display=swap`;
-    
-    if (linkEl.href !== url) {
-        linkEl.href = url;
-    }
+    syncThemeGoogleFonts(document, config?.globals?.fonts, !props.publicSite || fontConsent.value);
 };
 
 const updateStyles = (config) => {
@@ -129,22 +52,37 @@ const updateStyles = (config) => {
         styleEl.id = 'theme-styles';
         document.head.appendChild(styleEl);
     }
-    styleEl.innerHTML = generateCss(config);
+    styleEl.textContent = generateCss(config);
+    if (props.publicSite) {
+        const mode = siteMode(config?.globals?.appearance?.mode);
+        document.documentElement.dataset.featherlySite = mode;
+        if (mode === 'system') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.dataset.theme = mode;
+    }
     loadGoogleFonts(config);
 };
 
-const handleThemeConfigUpdated = (e) => {
-    const liveConfig = { globals: e.detail };
-    updateStyles(liveConfig);
-};
+function toggleFonts() {
+    fontConsent.value = !fontConsent.value;
+    try {
+        if (fontConsent.value) sessionStorage.setItem(consentKey, '1');
+        else sessionStorage.removeItem(consentKey);
+    } catch { /* Do not persist a preference when storage is unavailable. */ }
+    loadGoogleFonts(page.props.theme_config);
+}
 
 onMounted(() => {
+    if (props.publicSite) {
+        try { fontConsent.value = sessionStorage.getItem(consentKey) === '1'; } catch { /* Storage may be unavailable. */ }
+    }
     updateStyles(page.props.theme_config);
-    window.addEventListener('theme-config-updated', handleThemeConfigUpdated);
 });
 
 onUnmounted(() => {
-    window.removeEventListener('theme-config-updated', handleThemeConfigUpdated);
+    if (props.publicSite) {
+        syncThemeGoogleFonts(document, null, false);
+        delete document.documentElement.dataset.featherlySite;
+    }
 });
 
 watch(() => page.props.theme_config, (newConfig) => {
@@ -154,5 +92,8 @@ watch(() => page.props.theme_config, (newConfig) => {
 </script>
 
 <template>
-    <!-- This component is renderless -->
+    <button v-if="publicSite && page.props.theme_config?.globals?.fonts" type="button"
+        class="btn btn-xs btn-ghost fixed bottom-2 right-2 z-30" :aria-pressed="fontConsent" @click="toggleFonts">
+        {{ fontConsent ? t({ pl: 'Wyłącz zewnętrzne fonty', en: 'Turn off external fonts' }) : t({ pl: 'Wczytaj fonty z Google', en: 'Load fonts from Google' }) }}
+    </button>
 </template>

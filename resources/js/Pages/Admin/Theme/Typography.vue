@@ -9,7 +9,7 @@ const { t } = useTranslations();
 
 const breadcrumbs = [
     { label: t('admin.dashboard.title', 'Dashboard'), url: route('admin.dashboard.index'), icon: markRaw(PhHouse) },
-    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.index') },
+    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.colors') },
     { label: t('admin.menu.typography', 'Typography') }
 ];
 
@@ -27,7 +27,7 @@ const weightOptions = {
 </script>
 
 <template>
-    <ConfiguratorLayout 
+    <ConfiguratorLayout section="typography"
         :title="t('admin.theme.typography_title', 'Typography')" 
         :description="t('admin.theme.typography_desc', 'Fine-tune typography weights, line heights, and letter spacing.')"
         :breadcrumbs="breadcrumbs">

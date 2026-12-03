@@ -1,8 +1,9 @@
 <script setup>
-import { computed, onMounted, provide } from 'vue'
+import { computed, provide } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import DynamicBlock from '@/features/admin/block-builder/components/DynamicBlock.vue'
 import ThemeStyleProvider from '@/Components/ThemeStyleProvider.vue'
+import PublicPopups from '@/Components/PublicPopups.vue'
 import { useTranslations } from '@/Composables/useTranslations'
 
 const { t } = useTranslations();
@@ -67,14 +68,11 @@ provide('headerContent', activeHeaderContent);
 provide('footerContent', activeFooterContent);
 provide('sidebarContent', activeSidebarContent);
 
-onMounted(() => {
-  // Reset the theme to light for the public frontend 
-  document.documentElement.setAttribute('data-theme', 'light');
-});
 </script>
 
 <template>
-  <ThemeStyleProvider />
+  <ThemeStyleProvider public-site />
+  <PublicPopups />
 
   <!-- Page Template Rendering -->
   <template v-if="page_template && page_template.content && page_template.content.length > 0">

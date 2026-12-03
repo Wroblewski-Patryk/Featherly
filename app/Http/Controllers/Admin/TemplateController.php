@@ -23,22 +23,27 @@ class TemplateController extends BaseAdminContentController
 
     public function index(Request $request)
     {
-        $query = $this->getBaseIndexQuery($request);
-
-        // Custom search for templates: also search by type
-        $query->when($request->search, function ($q, $search) {
-            $q->orWhere('type', 'like', "%{$search}%");
-        });
+        $query = $this->getBaseIndexQuery($request)->where('type', '!=', Template::TYPE_POPUP);
 
         return Inertia::render("{$this->viewPath}/Index", [
             'templates' => $query->paginate(10)->withQueryString(),
         ]);
     }
 
-    public function create()
+    public function popups(Request $request)
+    {
+        return Inertia::render("{$this->viewPath}/Index", [
+            'popupsOnly' => true,
+            'templates' => $this->getBaseIndexQuery($request)->where('type', Template::TYPE_POPUP)->paginate(10)->withQueryString(),
+        ]);
+    }
+
+    public function create(Request $request)
     {
         return Inertia::render("{$this->viewPath}/Edit", array_merge([
-            'template' => new $this->modelClass,
+            'template' => $request->query('type') === Template::TYPE_POPUP
+                ? ['type' => Template::TYPE_POPUP, 'is_active' => false]
+                : new $this->modelClass,
         ], $this->getSharedProps()));
     }
 
@@ -59,6 +64,9 @@ class TemplateController extends BaseAdminContentController
 
         foreach ($translatable as $field) {
             $templateData[$field] = $template->getTranslations($field);
+        }
+        if ($template->type === Template::TYPE_POPUP) {
+            $templateData['content'] = $template->getTranslations('content');
         }
 
         // Include revisions

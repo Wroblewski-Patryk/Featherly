@@ -1,0 +1,18 @@
+{
+  "paragraph": "Akapit", "heading": "Nagłówek", "list": "Lista", "quote": "Cytat", "custom_code": "Bezpieczny HTML",
+  "button": "Przycisk", "dropdown": "Menu rozwijane", "modal": "Okno dialogowe", "swap": "Przełącznik widoku",
+  "accordion": "Akordeon", "avatar": "Awatar", "badge": "Etykieta", "card": "Karta", "carousel": "Karuzela",
+  "chat": "Czat", "countdown": "Odliczanie", "diff": "Porównanie", "stat": "Statystyka", "table": "Tabela",
+  "timeline": "Oś czasu", "alert": "Komunikat", "progress": "Pasek postępu", "radial_progress": "Postęp kołowy",
+  "text_input": "Pole tekstowe", "textarea": "Pole wielowierszowe", "select": "Lista wyboru",
+  "checkbox": "Pole wyboru", "radio": "Wybór jednokrotny", "toggle": "Przełącznik", "range": "Suwak",
+  "rating": "Ocena", "file_input": "Pole pliku", "form": "Kontener formularza", "form_submit": "Przycisk wysyłania",
+  "container": "Kontener", "divider": "Separator", "icon": "Ikona", "image": "Obraz", "video": "Wideo", "map": "Mapa",
+  "breadcrumbs": "Ścieżka nawigacji", "menu": "Menu", "navbar": "Pasek nawigacji", "steps": "Kroki",
+  "tabs": "Zakładki", "drawer": "Panel wysuwany", "mockup_browser": "Przeglądarka", "mockup_code": "Kod",
+  "mockup_phone": "Telefon", "mockup_window": "Okno", "template_reference": "Część szablonu",
+  "content_slot": "Miejsce na treść", "header_slot": "Miejsce na nagłówek", "footer_slot": "Miejsce na stopkę",
+  "sidebar_slot": "Miejsce na panel boczny", "composed_block": "Blok złożony", "posts_list": "Lista wpisów",
+  "projects_list": "Lista projektów", "text_rotate": "Zmienny tekst", "form_embed": "Formularz",
+  "collapse_section": "Zwijana sekcja", "data_loop": "Pętla danych"
+}

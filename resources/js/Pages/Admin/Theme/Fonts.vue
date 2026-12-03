@@ -9,7 +9,7 @@ const { t } = useTranslations();
 
 const breadcrumbs = [
     { label: t('admin.dashboard.title', 'Dashboard'), url: route('admin.dashboard.index'), icon: markRaw(PhHouse) },
-    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.index') },
+    { label: t('admin.menu.theme', 'Theme'), url: route('admin.theme.colors') },
     { label: t('admin.menu.fonts', 'Fonts') }
 ];
 
@@ -47,7 +47,7 @@ const allGoogleFonts = [
 </script>
 
 <template>
-    <ConfiguratorLayout 
+    <ConfiguratorLayout section="fonts"
         :title="t('admin.theme.fonts_title', 'Fonts')" 
         :description="t('admin.theme.fonts_desc', 'Select Google Fonts to populate the 3 core Tailwind font stacks.')"
         :breadcrumbs="breadcrumbs">

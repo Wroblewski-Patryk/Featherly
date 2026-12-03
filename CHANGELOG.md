@@ -6,6 +6,12 @@ changelog.
 
 ## Unreleased
 
+### 0.1.0-beta.4 candidate
+
+- Add independent public light and dark palettes, system mode and reusable block appearance defaults.
+- Design popups in the block editor, choose where and when they open, and cap automatic display.
+- Add Google Maps, OpenStreetMap and directions-link blocks. External maps load only on request.
+
 ### 0.1.0-beta.3 candidate
 
 - Allow new private page drafts to be saved before adding blocks.

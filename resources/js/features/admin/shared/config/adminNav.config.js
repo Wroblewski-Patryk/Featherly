@@ -92,7 +92,8 @@ export const navigation = (t) => [
                 color: 'secondary',
                 children: [
                     { label: t('admin.common.all', 'All'), route: 'admin.templates.index', active: '/admin/templates', exact: true, icon: PhList },
-                    { label: t('admin.common.add', 'Add New'), route: 'admin.templates.create', active: '/admin/templates/create', icon: PhPlus }
+                    { label: t('admin.common.add', 'Add New'), route: 'admin.templates.create', active: '/admin/templates/create', icon: PhPlus },
+                    { label: t({ pl: 'Popupy', en: 'Popups' }), route: 'admin.templates.popups.index', active: '/admin/templates/popups', icon: PhList }
                 ]
             },
             {
@@ -125,7 +126,8 @@ export const navigation = (t) => [
                     { label: t('admin.menu.fonts', 'Fonts'), route: 'admin.theme.fonts', active: '/admin/theme/fonts', icon: PhTextT },
                     { label: t('admin.menu.typography', 'Typography'), route: 'admin.theme.typography', active: '/admin/theme/typography', icon: PhTextH },
                     { label: t('admin.menu.sizes', 'Sizes'), route: 'admin.theme.sizes', active: '/admin/theme/sizes', icon: PhSelectionAll },
-                    { label: t('admin.menu.effects', 'Effects'), route: 'admin.theme.effects', active: '/admin/theme/effects', icon: PhMagicWand }
+                    { label: t('admin.menu.effects', 'Effects'), route: 'admin.theme.effects', active: '/admin/theme/effects', icon: PhMagicWand },
+                    { label: t({ pl: 'Bloki', en: 'Blocks' }), route: 'admin.theme.blocks', active: '/admin/theme/blocks', icon: PhList }
                 ]
             },
             {

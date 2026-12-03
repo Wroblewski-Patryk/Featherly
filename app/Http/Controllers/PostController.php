@@ -56,6 +56,7 @@ class PostController extends Controller
             $templates = $this->resolveTemplates();
             
             return Inertia::render('Blog/Show', [
+                'public_popups' => fn () => $post->status === 'published' ? app(\App\Services\PublicPopups::class)->forRequest(request()) : [],
                 'post' => $postData,
                 'header' => $templates['header'] ? ['content' => $contentService->resolveReferences($templates['header']->content ?: [])] : null,
                 'footer' => $templates['footer'] ? ['content' => $contentService->resolveReferences($templates['footer']->content ?: [])] : null,

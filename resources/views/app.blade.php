@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php
+    $publicTheme = str_starts_with($page['component'] ?? '', 'Public/') || str_starts_with($page['component'] ?? '', 'Blog/');
+    $publicMode = \App\Support\ThemeAppearance::mode($page['props']['theme_config']['globals']['appearance']['mode'] ?? null);
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if($publicTheme) data-featherly-site="{{ $publicMode }}" @if($publicMode !== 'system') data-theme="{{ $publicMode }}" @endif @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,6 +34,7 @@
         @endphp
         <title inertia>{{ $fullTitle ?? (is_array($appName) ? ($appName[app()->getLocale()] ?? reset($appName)) : $appName) }}</title>
 
+        @unless($publicTheme)
         <!-- Fonts -->
         @php
             $themeConfig = isset($page['props']['theme_config']) ? $page['props']['theme_config'] : null;
@@ -49,6 +54,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="{{ $fontUrl }}" rel="stylesheet">
+        @endunless
 
         @php
             $brandFavicon = $page['props']['settings']['brand_favicon'] ?? null;

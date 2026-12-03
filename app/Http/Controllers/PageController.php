@@ -175,6 +175,7 @@ class PageController extends Controller
 
         return Inertia::render($component, [
             'page' => $pageData,
+            'public_popups' => fn () => $page->status === 'published' ? app(\App\Services\PublicPopups::class)->forRequest(request()) : [],
             'header' => $templates['header'] ? ['content' => $contentService->resolveReferences($templates['header']->content ?: [])] : null,
             'footer' => $templates['footer'] ? ['content' => $contentService->resolveReferences($templates['footer']->content ?: [])] : null,
             'sidebar' => $templates['sidebar'] ? ['content' => $contentService->resolveReferences($templates['sidebar']->content ?: [])] : null,
@@ -234,7 +235,7 @@ class PageController extends Controller
         ];
 
         foreach ($overrides as $type => $override) {
-            if ($override) {
+            if ($override && $override->type !== Template::TYPE_POPUP) {
                 $resolved->put($type, $override);
             }
         }

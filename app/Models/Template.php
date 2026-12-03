@@ -12,7 +12,7 @@ use Spatie\Translatable\HasTranslations;
 class Template extends Model
 {
     use HasFactory, HasTranslations, \App\Traits\HasContentFeatures;
-    protected $fillable = ['title', 'type', 'is_active', 'is_default', 'is_system', 'content', 'meta_title', 'meta_description', 'canonical_url', 'og_image', 'seo_index', 'seo_follow'];
+    protected $fillable = ['title', 'type', 'is_active', 'is_default', 'is_system', 'content', 'meta_title', 'meta_description', 'canonical_url', 'og_image', 'seo_index', 'seo_follow', 'popup_rules'];
 
     public $translatable = ['title', 'content', 'meta_title', 'meta_description', 'og_image'];
 
@@ -38,12 +38,14 @@ class Template extends Model
         'is_active' => 'boolean',
         'is_default' => 'boolean',
         'is_system' => 'boolean',
+        'popup_rules' => 'array',
     ];
 
     const TYPE_HEADER = 'header';
     const TYPE_FOOTER = 'footer';
     const TYPE_SIDEBAR = 'sidebar';
     const TYPE_PAGE = 'page';
+    const TYPE_POPUP = 'popup';
 
     public static function getTypes()
     {
@@ -52,6 +54,7 @@ class Template extends Model
             self::TYPE_FOOTER,
             self::TYPE_SIDEBAR,
             self::TYPE_PAGE,
+            self::TYPE_POPUP,
         ];
     }
 }

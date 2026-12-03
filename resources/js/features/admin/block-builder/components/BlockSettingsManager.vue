@@ -8,6 +8,7 @@
             :templates="templates"
             :mode="mode"
             :picker-config="pickerConfig"
+            v-bind="activeBlock.type === 'map' ? { sharedMediaContent: globalContent } : {}"
         />
         <div v-else class="text-center py-10 opacity-30 italic text-xs">
             {{ t('admin.builder.no_specific_settings', 'No specific settings for {type} yet.').replace('{type}', activeBlock.type) }}
@@ -147,6 +148,7 @@ const settingsMap = {
     image: 'ImageSettings',
     icon: 'IconBlockSettings',
     video: 'VideoSettings',
+    map: 'MapSettings',
     gallery: 'GallerySettings',
     carousel: 'CarouselSettings',
     template_reference: 'TemplateRefSettings',
@@ -198,6 +200,7 @@ const settingsLoaders = {
     ImageSettings: () => import('./Settings/ImageSettings.vue'),
     IconBlockSettings: () => import('./Settings/IconBlockSettings.vue'),
     VideoSettings: () => import('./Settings/VideoSettings.vue'),
+    MapSettings: () => import('./Settings/MapSettings.vue'),
     GallerySettings: () => import('./Settings/GallerySettings.vue'),
     CarouselSettings: () => import('./Settings/CarouselSettings.vue'),
     TemplateRefSettings: () => import('./Settings/TemplateRefSettings.vue'),
