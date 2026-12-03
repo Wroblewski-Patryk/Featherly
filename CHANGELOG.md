@@ -6,6 +6,11 @@ changelog.
 
 ## Unreleased
 
+### 0.1.0-beta.3 candidate
+
+- Allow new private page drafts to be saved before adding blocks.
+- Run first-start database migrations before clearing database-backed caches in the Coolify post-deploy hook.
+
 ### 0.1.0-beta.2 candidate
 
 - Refresh locked PHP and JavaScript dependencies to address release audit findings.

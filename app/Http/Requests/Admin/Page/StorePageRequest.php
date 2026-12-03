@@ -28,7 +28,8 @@ class StorePageRequest extends FormRequest
                 new NotReservedRouteSlug(),
                 new UniqueLocalizedSlug(Page::class),
             ],
-            'content' => 'required|array',
+            // A private draft can be saved before any blocks are added.
+            'content' => $this->input('status', 'draft') === 'draft' ? 'present|array' : 'required|array',
             'status' => 'nullable|string',
             'published_at' => 'nullable|date',
             'meta_title' => 'nullable|array',

@@ -11,7 +11,7 @@
   w changelogu; tag ma postać `vX.Y.Z` lub `vX.Y.Z-beta.N` (obsługiwane są
   również `alpha` i `rc`). Wersjonowanie schematu bloków i migracji pozostaje
   niezależne. Opublikowanego numeru i odpowiadającego mu tagu nie przesuwamy.
-- `0.1.0-beta.2` jest kandydatem w źródłach. Nie jest tagiem, opublikowaną
+- `0.1.0-beta.3` jest kandydatem w źródłach. Nie jest tagiem, opublikowaną
   paczką, zaktualizowaną instancją ani potwierdzeniem gotowości.
 
 ## Paczka PHP do ręcznej próby
@@ -32,7 +32,7 @@ Zob. [zasady rozliczania GitHub Actions](https://docs.github.com/en/actions/conc
    wykonać testy i zbudować Vite (`npm ci`, `npm run build`), następnie
    zainstalować produkcyjne zależności przez
    `composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader`.
-3. Uruchomić `php scripts/release/build-archive.php v0.1.0-beta.2 <nowy-katalog>`
+3. Uruchomić `php scripts/release/build-archive.php v0.1.0-beta.3 <nowy-katalog>`
    (PHP ZipArchive i Git). Alternatywnie uruchomić workflow **Build Featherly
    release candidate** dla istniejącego tagu, gdy workflow jest dostępny na
    gałęzi domyślnej. Wynikiem jest plik ZIP i `build-metadata.json` z
