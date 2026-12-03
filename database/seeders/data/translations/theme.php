@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'admin.theme.theme' => ['pl' => 'Motyw', 'en' => 'Theme'],
     'admin.theme.title' => ['pl' => 'Konfigurator Motywu', 'en' => 'Theme Configurator'],
     'admin.theme.desc' => ['pl' => 'Dostosuj globalne kolory, typografię i parametry wizualne witryny.', 'en' => 'Fine-tune global colors, typography, and visual parameters of the website.'],
     'admin.theme.save_btn' => ['pl' => 'Zapisz', 'en' => 'Save'],

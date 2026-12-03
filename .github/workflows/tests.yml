@@ -43,6 +43,15 @@ jobs:
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: php artisan migrate --force --no-interaction
       - run: php artisan ops:health-check
+      - name: Check migration compatibility and rollback on PostgreSQL
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          DB_DATABASE: featherly_test_convergence
+          CACHE_STORE: array
+          FEATHERLY_POSTGRES_CONVERGENCE_TESTS: '1'
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U postgres "$DB_DATABASE"
+          php artisan test --filter=PostgreSqlConvergenceTest
 
   candidate-archive:
     if: github.event_name == 'push' && github.ref_name == 'codex/featherly-beta2-ci'

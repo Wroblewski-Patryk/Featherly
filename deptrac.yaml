@@ -6,16 +6,16 @@ deptrac:
   layers:
     - name: Delivery
       collectors:
-        - type: className
-          regex: '^App\\(Http|Console)\\'
+        - type: classNameRegex
+          value: '#^App\\(Http|Console)\\#'
     - name: Domain
       collectors:
-        - type: className
-          regex: '^App\\(Models|Services|Policies)\\'
+        - type: classNameRegex
+          value: '#^App\\(Models|Services|Policies)\\#'
     - name: Infrastructure
       collectors:
-        - type: className
-          regex: '^App\\Providers\\'
+        - type: classNameRegex
+          value: '#^App\\Providers\\#'
   ruleset:
     Delivery:
       - Delivery
