@@ -1,18 +1,18 @@
-import { 
-    PhFileText, PhFeather, PhCards, PhTextbox, PhPaintRoller, 
-    PhCube, PhLayout, PhImageSquare, PhGlobe, PhGearSix, 
+import {
+    PhFileText, PhFeather, PhCards, PhTextbox, PhPaintRoller,
+    PhCube, PhLayout, PhImageSquare, PhGlobe, PhGearSix,
     PhUsers, PhTag, PhHash, PhList, PhPlus, PhPalette, PhTextT, PhTextH, PhSelectionAll, PhMagicWand, PhCardsThree, PhCalendarBlank
 } from '@phosphor-icons/vue';
 
 export const navigation = (t) => [
     {
         title: t('admin.menu.content', 'Content'),
-        permission: 'can_manage_content',
         items: [
             {
                 label: t('admin.menu.pages', 'Pages'),
                 icon: PhFileText,
                 route: 'admin.pages.index',
+                permission: 'can_manage_content',
                 createRoute: 'admin.pages.create',
                 active: '/admin/pages',
                 color: 'primary',
@@ -25,6 +25,7 @@ export const navigation = (t) => [
                 label: t('admin.menu.posts', 'Posts'),
                 icon: PhFeather,
                 route: 'admin.posts.index',
+                permission: 'can_manage_content',
                 createRoute: 'admin.posts.create',
                 active: ['/admin/posts', '/admin/categories'],
                 color: 'primary',
@@ -39,6 +40,7 @@ export const navigation = (t) => [
                 label: t('admin.menu.projects', 'Projects'),
                 icon: PhCards,
                 route: 'admin.projects.index',
+                permission: 'can_manage_content',
                 createRoute: 'admin.projects.create',
                 active: '/admin/projects',
                 color: 'primary',
@@ -54,6 +56,7 @@ export const navigation = (t) => [
                 label: t('admin.menu.forms', 'Forms'),
                 icon: PhTextbox,
                 route: 'admin.forms.index',
+                permission: 'can_manage_settings',
                 createRoute: 'admin.forms.create',
                 active: '/admin/forms',
                 color: 'primary',
@@ -63,9 +66,10 @@ export const navigation = (t) => [
                 ]
             },
             {
-                label: 'Publication Calendar',
+                label: t({ pl: 'Kalendarz publikacji', en: 'Publication calendar', de: 'Veröffentlichungskalender', fr: 'Calendrier de publication' }),
                 icon: PhCalendarBlank,
                 route: 'admin.publication-calendar',
+                permission: 'can_manage_content',
                 active: '/admin/publication-calendar',
                 color: 'primary',
             },
@@ -73,12 +77,12 @@ export const navigation = (t) => [
     },
     {
         title: t('admin.menu.library', 'Library'),
-        permission: 'can_manage_content',
         items: [
             {
                 label: t('admin.menu.media', 'Media'),
                 icon: PhImageSquare,
                 route: 'admin.media.index',
+                permission: 'can_manage_content',
                 active: '/admin/media',
                 color: 'secondary'
             },
@@ -112,12 +116,12 @@ export const navigation = (t) => [
     },
     {
         title: t('admin.menu.design', 'Design'),
-        permission: 'can_manage_settings',
         items: [
             {
                 label: t('admin.menu.theme', 'Theme'),
                 icon: PhPaintRoller,
                 route: 'admin.theme.index',
+                permission: 'can_manage_settings',
                 active: '/admin/theme',
                 color: 'accent',
                 children: [
@@ -145,12 +149,12 @@ export const navigation = (t) => [
     },
     {
         title: t('admin.menu.system', 'System Settings'),
-        permission: 'can_manage_settings',
         items: [
             {
                 label: t('admin.menu.languages', 'Languages'),
                 icon: PhGlobe,
                 route: 'admin.languages.index',
+                permission: 'can_manage_settings',
                 createRoute: 'admin.languages.create',
                 active: ['/admin/languages', '/admin/translations'],
                 color: 'info',
@@ -178,6 +182,7 @@ export const navigation = (t) => [
                 label: t('admin.menu.settings', 'Settings'),
                 icon: PhGearSix,
                 route: 'admin.settings.index',
+                permission: 'can_manage_settings',
                 active: '/admin/settings',
                 color: 'info'
             }
