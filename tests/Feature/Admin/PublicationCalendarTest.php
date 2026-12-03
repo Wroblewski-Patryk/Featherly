@@ -25,6 +25,8 @@ class PublicationCalendarTest extends TestCase
 
     public function test_publication_calendar_lists_only_planned_content_items(): void
     {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-06-15 12:00:00', 'UTC'));
+
         Page::factory()->create([
             'title' => ['pl' => 'Page Planned', 'en' => 'Page Planned'],
             'status' => 'planned',
