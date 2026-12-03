@@ -3,25 +3,34 @@
         ref="rootRef"
         class="dropdown dropdown-end"
         :class="{ 'dropdown-open': isOpen }"
+        @keydown.esc="handleEscape"
+        @focusout="handleFocusOut"
     >
         <button
+            ref="triggerRef"
             type="button"
-            :tabindex="tabindex"
             :class="triggerClasses"
+            :aria-label="label"
+            :title="label"
+            :aria-expanded="isOpen"
+            :aria-controls="isOpen ? instanceId : undefined"
             @click.stop="toggleOpen"
         >
             <slot name="trigger" />
         </button>
-        <ul :tabindex="tabindex" :class="menuClasses" @click="handleMenuClick">
+        <ul v-if="isOpen" :id="instanceId" :class="menuClasses" @click="handleMenuClick">
             <slot />
         </ul>
     </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
+import { topbarFieldActionClass } from './topbarAppearance';
 
 const props = defineProps({
+    label: String,
+    field: Boolean,
     triggerClass: {
         type: String,
         default: ''
@@ -30,18 +39,17 @@ const props = defineProps({
         type: String,
         default: ''
     },
-    tabindex: {
-        type: Number,
-        default: 0
-    }
 });
 
 const rootRef = ref(null);
+const triggerRef = ref(null);
 const isOpen = ref(false);
-const instanceId = `topbar-dropdown-${Math.random().toString(36).slice(2)}`;
+const instanceId = `topbar-dropdown-${useId()}`;
 
 const triggerClasses = computed(() => [
-    'btn btn-ghost border border-base-200 bg-base-100/70 shadow-sm transition-all hover:border-base-300 hover:bg-base-200/60 cursor-pointer list-none pointer-events-auto',
+    props.field
+        ? topbarFieldActionClass
+        : 'btn btn-ghost border border-base-200 bg-base-100/70 shadow-sm transition-all hover:border-base-300 hover:bg-base-200/60 cursor-pointer',
     props.triggerClass
 ]);
 
@@ -75,14 +83,20 @@ function handleDocumentPointerDown(event) {
 }
 
 function handleEscape(event) {
-    if (event.key === 'Escape') {
-        closeDropdown();
-    }
+    if (!isOpen.value) return;
+    event.preventDefault();
+    closeDropdown();
+    triggerRef.value?.focus();
+}
+
+function handleFocusOut(event) {
+    if (!rootRef.value?.contains(event.relatedTarget)) closeDropdown();
 }
 
 function handleMenuClick(event) {
     const target = event?.target;
     if (target?.closest('a,button')) {
+        if (rootRef.value?.contains(document.activeElement)) triggerRef.value?.focus();
         closeDropdown();
     }
 }
@@ -95,13 +109,11 @@ function handleOtherDropdownOpened(event) {
 
 onMounted(() => {
     document.addEventListener('pointerdown', handleDocumentPointerDown);
-    document.addEventListener('keydown', handleEscape);
     window.addEventListener('topbar-dropdown-open', handleOtherDropdownOpened);
 });
 
 onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', handleDocumentPointerDown);
-    document.removeEventListener('keydown', handleEscape);
     window.removeEventListener('topbar-dropdown-open', handleOtherDropdownOpened);
 });
 </script>

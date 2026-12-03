@@ -46,7 +46,7 @@ function deleteClient(item) {
             :resources="clients"
             :columns="columns"
             :create-route="route('admin.projects.clients.create')"
-            :create-label="t('admin.clients.create_btn', 'Add Client')"
+            :create-label="t({ pl: 'Utwórz klienta', en: 'Create client', de: 'Kunden erstellen', fr: 'Créer un client' })"
             persistence-key="clients"
             ref="tableRef"
             @delete-confirmed="deleteClient"

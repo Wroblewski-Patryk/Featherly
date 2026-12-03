@@ -18,7 +18,7 @@ import PreviewModal from '@/features/admin/media/components/PreviewModal.vue';
 import MoveModal from '@/features/admin/media/components/MoveModal.vue';
 import FolderModal from '@/features/admin/media/components/FolderModal.vue';
 
-const props = defineProps(['media', 'folders', 'subfolders', 'currentFolder', 'filters']);
+const props = defineProps(['media', 'folders', 'subfolders', 'currentFolder', 'filters', 'previewMedia']);
 const { t } = useTranslations();
 const toastStore = useToastStore();
 const uploaderRef = ref(null);
@@ -70,6 +70,7 @@ const fileType = ref(props.filters?.file_type || 'all');
 const viewMode = ref('grid'); 
 const viewType = ref(props.filters?.view_type || 'nested');
 const selectedMediaForPreview = ref(null);
+watch(() => props.previewMedia, item => { selectedMediaForPreview.value = item ?? null; }, { immediate: true });
 
 // Bulk Selection
 const selectedMediaIds = ref([]);
@@ -265,7 +266,7 @@ const folderTree = computed(() => {
                         <div class="flex items-center gap-3">
                             <button @click="editingFolder = null; isFolderModalOpen = true" class="btn btn-ghost gap-2 font-bold group">
                                 <PhFolderPlus weight="regular" class="w-5 h-5 group-hover:scale-110 transition-transform" />
-                                {{ t('admin.media.new_folder', 'Nowy folder') }}
+                                {{ t({ pl: 'Utwórz folder', en: 'Create folder', de: 'Ordner erstellen', fr: 'Créer un dossier' }) }}
                             </button>
                             <button @click="isUploaderOpen = !isUploaderOpen" class="btn btn-primary px-6 gap-2 font-black shadow-lg shadow-primary/20">
                                 <PhUpload weight="bold" class="w-5 h-5" />

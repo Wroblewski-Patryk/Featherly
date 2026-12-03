@@ -221,7 +221,7 @@ const userAvatarUrl = computed(() => {
             </div>
 
             <div class="flex-1 hidden lg:flex justify-center px-4">
-                <GlobalSearchDropdown />
+                <GlobalSearchDropdown v-if="page.props.auth?.can_search" />
             </div>
             
             <div class="flex-none flex items-center gap-3">

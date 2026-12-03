@@ -2,6 +2,8 @@
 
 namespace App\Services\AdminSearch;
 
+use App\Models\User;
+
 class AdminSearchManager
 {
     /**
@@ -14,12 +16,12 @@ class AdminSearchManager
     /**
      * @return array<int, array<string, int|string|float|null>>
      */
-    public function search(string $query, int $perProviderLimit = 5): array
+    public function search(User $user, string $query, int $perProviderLimit = 5): array
     {
         $results = [];
 
         foreach ($this->providers as $provider) {
-            foreach ($provider->search($query, $perProviderLimit) as $result) {
+            foreach ($provider->search($user, $query, $perProviderLimit) as $result) {
                 $results[] = $result->toArray();
             }
         }

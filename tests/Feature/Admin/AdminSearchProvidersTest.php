@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
+use App\Models\User;
 use App\Services\AdminSearch\Providers\PageSearchProvider;
 use App\Services\AdminSearch\Providers\PostSearchProvider;
 use App\Services\AdminSearch\Providers\ProjectSearchProvider;
@@ -23,7 +24,7 @@ class AdminSearchProvidersTest extends TestCase
             'status' => 'published',
         ]);
 
-        $results = app(PageSearchProvider::class)->search('Needle', 5);
+        $results = app(PageSearchProvider::class)->search(User::factory()->admin()->create(), 'Needle', 5);
 
         $this->assertNotEmpty($results);
         $this->assertSame('page', $results[0]->type);
@@ -38,7 +39,7 @@ class AdminSearchProvidersTest extends TestCase
             'status' => 'published',
         ]);
 
-        $results = app(PostSearchProvider::class)->search('Needle', 5);
+        $results = app(PostSearchProvider::class)->search(User::factory()->admin()->create(), 'Needle', 5);
 
         $this->assertNotEmpty($results);
         $this->assertSame('post', $results[0]->type);
@@ -53,7 +54,7 @@ class AdminSearchProvidersTest extends TestCase
             'status' => 'published',
         ]);
 
-        $results = app(ProjectSearchProvider::class)->search('Needle', 5);
+        $results = app(ProjectSearchProvider::class)->search(User::factory()->admin()->create(), 'Needle', 5);
 
         $this->assertNotEmpty($results);
         $this->assertSame('project', $results[0]->type);
@@ -80,7 +81,7 @@ class AdminSearchProvidersTest extends TestCase
             'status' => 'published',
         ]);
 
-        $results = app(PageSearchProvider::class)->search('Needle', 10);
+        $results = app(PageSearchProvider::class)->search(User::factory()->admin()->create(), 'Needle', 10);
 
         $this->assertNotEmpty($results);
         $this->assertSame('Needle', $results[0]->title);

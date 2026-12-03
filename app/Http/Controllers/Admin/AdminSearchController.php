@@ -17,7 +17,7 @@ class AdminSearchController extends Controller
 
         $query = trim((string) $validated['query']);
         $limit = (int) ($validated['limit'] ?? 5);
-        $results = $searchManager->search($query, $limit);
+        $results = $searchManager->search($request->user(), $query, $limit);
 
         return $this->jsonSuccess([
             'results' => $results,
@@ -26,6 +26,6 @@ class AdminSearchController extends Controller
                 'total' => count($results),
                 'limit' => $limit,
             ],
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 }

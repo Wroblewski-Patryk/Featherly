@@ -105,7 +105,12 @@ class MediaController extends Controller
             return $this->jsonSuccess($data, 'media.index_success');
         }
 
-        return Inertia::render('Admin/Media/Index', $data);
+        $previewId = $request->integer('preview');
+
+        return Inertia::render('Admin/Media/Index', [
+            ...$data,
+            'previewMedia' => $previewId > 0 ? Media::find($previewId) : null,
+        ]);
     }
 
     private function normalizeFileType(string $fileType): string

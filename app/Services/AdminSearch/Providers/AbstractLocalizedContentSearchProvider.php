@@ -2,9 +2,11 @@
 
 namespace App\Services\AdminSearch\Providers;
 
+use App\Models\User;
 use App\Services\AdminSearch\AdminSearchProvider;
 use App\Services\AdminSearch\AdminSearchResult;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 abstract class AbstractLocalizedContentSearchProvider implements AdminSearchProvider
 {
@@ -17,7 +19,27 @@ abstract class AbstractLocalizedContentSearchProvider implements AdminSearchProv
 
     abstract protected function editRouteName(): string;
 
-    public function search(string $query, int $limit = 5): array
+    protected function canList(User $user): bool
+    {
+        return Gate::forUser($user)->allows('viewAny', $this->modelClass());
+    }
+
+    protected function canOpen(User $user, Model $record): bool
+    {
+        return Gate::forUser($user)->allows('update', $record);
+    }
+
+    protected function slugColumn(string $locale): string
+    {
+        return "slug->{$locale}";
+    }
+
+    protected function recordSlug(Model $record): mixed
+    {
+        return $record->getAttribute('slug');
+    }
+
+    public function search(User $user, string $query, int $limit = 5): array
     {
         $query = trim($query);
         if ($query === '') {
@@ -26,23 +48,27 @@ abstract class AbstractLocalizedContentSearchProvider implements AdminSearchProv
 
         $locale = app()->getLocale();
         $modelClass = $this->modelClass();
+        if (!$this->canList($user)) {
+            return [];
+        }
 
         $records = $modelClass::query()
             ->where(function ($builder) use ($query, $locale) {
                 $builder
                     ->where("title->{$locale}", 'like', '%' . $query . '%')
-                    ->orWhere("slug->{$locale}", 'like', '%' . $query . '%');
+                    ->orWhere($this->slugColumn($locale), 'like', '%' . $query . '%');
             })
             ->latest('updated_at')
             ->limit(max(5, $limit * 4))
-            ->get(['id', 'title', 'slug', 'status']);
+            ->get();
 
         $results = $records
+            ->filter(fn (Model $record) => $this->canOpen($user, $record))
             ->map(function ($record) use ($query, $locale) {
                 $id = $record->getKey();
                 $status = $record->getAttribute('status');
                 $title = $this->resolveLocalizedValue($record->getAttribute('title'), $locale, "Untitled #{$id}");
-                $slug = $this->resolveLocalizedValue($record->getAttribute('slug'), $locale, (string) $id);
+                $slug = $this->resolveLocalizedValue($this->recordSlug($record), $locale, (string) $id);
 
                 return new AdminSearchResult(
                     type: $this->resultType(),

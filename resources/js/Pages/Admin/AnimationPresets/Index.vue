@@ -44,7 +44,7 @@ const deletePreset = (item) => {
             :resources="animation_presets"
             :columns="columns"
             :create-route="route('admin.animation-presets.create')"
-            :create-label="t('admin.common.add', 'Add New')"
+            :create-label="t({ pl: 'Utwórz preset animacji', en: 'Create animation preset', de: 'Animationsvorlage erstellen', fr: 'Créer un préréglage d’animation' })"
             persistence-key="animation-presets"
             @delete-confirmed="deletePreset"
         >

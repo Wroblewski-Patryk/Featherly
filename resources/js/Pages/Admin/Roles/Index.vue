@@ -48,7 +48,7 @@ function deleteRole(item) {
             :resources="roles"
             :columns="columns"
             :create-route="route('admin.roles.create')"
-            :create-label="t('admin.common.create', 'Create')"
+            :create-label="t({ pl: 'Utwórz rolę', en: 'Create role', de: 'Rolle erstellen', fr: 'Créer un rôle' })"
             persistence-key="roles"
             ref="tableRef"
             @delete-confirmed="deleteRole"

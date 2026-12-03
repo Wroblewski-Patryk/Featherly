@@ -6,6 +6,8 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\User;
+use App\Services\AdminSearch\Providers\FormSearchProvider;
+use App\Services\AdminSearch\Providers\MediaSearchProvider;
 use App\Services\AdminSearch\Providers\PageSearchProvider;
 use App\Services\AdminSearch\Providers\PostSearchProvider;
 use App\Services\AdminSearch\Providers\ProjectSearchProvider;
@@ -30,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
             app(PageSearchProvider::class),
             app(PostSearchProvider::class),
             app(ProjectSearchProvider::class),
+            app(FormSearchProvider::class),
+            app(MediaSearchProvider::class),
         ]));
     }
 
@@ -52,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Post::class, ContentPolicy::class);
         Gate::policy(Project::class, ContentPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+        Gate::define('search-admin', static fn (User $user): bool => $user->canAny(['manage-content', 'manage-settings']));
 
         // Implicitly grant "admin" role all permissions
         Gate::before(function ($user, $ability) {

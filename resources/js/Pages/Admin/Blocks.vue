@@ -52,7 +52,7 @@ const getTitle = (item) => {
             :resources="composed_blocks"
             :columns="columns"
             :create-route="route('admin.blocks.create')"
-            :create-label="t('admin.common.add', 'Add New')"
+            :create-label="t({ pl: 'Utwórz blok', en: 'Create block', de: 'Block erstellen', fr: 'Créer un bloc' })"
             persistence-key="blocks"
             @delete-confirmed="deleteBlock"
         >

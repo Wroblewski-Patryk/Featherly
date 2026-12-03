@@ -1,7 +1,7 @@
 <script setup>
 import { ref, markRaw, computed } from 'vue';
 import { Head, useForm, Link, usePage } from '@inertiajs/vue3';
-import { PhPencilSimple, PhTrash, PhHouse, PhFileText, PhEye, PhCircle, PhClock, PhCheckCircle, PhArchive } from '@phosphor-icons/vue';
+import { PhPencilSimple, PhTrash, PhHouse, PhFileText, PhArrowSquareOut, PhCircle, PhClock, PhCheckCircle, PhArchive } from '@phosphor-icons/vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import ResourceTable from '@/features/admin/shared/components/ResourceTable.vue';
 import { useTranslations } from '@/Composables/useTranslations';
@@ -47,7 +47,7 @@ function deletePage(item) {
             :resources="pages"
             :columns="columns"
             :create-route="route('admin.pages.create')"
-            :create-label="t('admin.pages.create_btn', 'Create Page')"
+            :create-label="t({ pl: 'Utwórz stronę', en: 'Create page', de: 'Seite erstellen', fr: 'Créer une page' })"
             :bulk-route="route('admin.pages.bulk-action')"
             persistence-key="pages"
             ref="tableRef"
@@ -93,8 +93,8 @@ function deletePage(item) {
 
             <template #cell-actions="{ item }">
                 <div class="flex justify-end gap-2 text-center">
-                    <a :href="`/${activeLocale}/${t(item.slug)}`" target="_blank" class="btn btn-sm btn-ghost btn-square hover:bg-info/10 hover:text-info transition-all" :title="t('admin.common.preview', 'Preview')">
-                        <PhEye weight="regular" class="w-4 h-4" />
+                    <a :href="`/${activeLocale}/${t(item.slug)}`" target="_blank" rel="noopener" class="btn btn-sm btn-ghost btn-square hover:bg-info/10 hover:text-info transition-all" :title="t({ pl: 'Otwórz podgląd w nowej karcie', en: 'Open preview in a new tab', de: 'Vorschau in neuem Tab öffnen', fr: 'Ouvrir l’aperçu dans un nouvel onglet' })" :aria-label="t({ pl: 'Otwórz podgląd w nowej karcie', en: 'Open preview in a new tab', de: 'Vorschau in neuem Tab öffnen', fr: 'Ouvrir l’aperçu dans un nouvel onglet' })">
+                        <PhArrowSquareOut class="size-4" aria-hidden="true" />
                     </a>
                     <Link :href="route('admin.pages.edit', item.id)" class="btn btn-sm btn-ghost btn-square hover:bg-primary/10 hover:text-primary transition-all" :title="t('admin.common.edit', 'Edit')">
                         <PhPencilSimple weight="regular" class="w-4 h-4" />

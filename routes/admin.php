@@ -8,9 +8,11 @@ Route::middleware('permission:view-admin')->name('dashboard.')->group(function (
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('index');
 });
 
+Route::get('search', \App\Http\Controllers\Admin\AdminSearchController::class)
+    ->middleware('can:search-admin')->name('search.index');
+
 // Content Section (Admin & Editor)
 Route::middleware('permission:manage-content')->group(function () {
-    Route::get('search', \App\Http\Controllers\Admin\AdminSearchController::class)->name('search.index');
     Route::get('publication-calendar', [\App\Http\Controllers\Admin\DashboardController::class, 'publicationCalendar'])->name('publication-calendar');
     Route::get('content-export', \App\Http\Controllers\Admin\ContentExportController::class)->name('content-export');
     Route::resource('pages', AdminPageController::class)->except(['show']);

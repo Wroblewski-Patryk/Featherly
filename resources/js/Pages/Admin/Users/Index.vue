@@ -44,7 +44,7 @@ function deleteUser(item) {
             :resources="users_list"
             :columns="columns"
             :create-route="route('admin.users.create')"
-            :create-label="t('admin.common.create', 'Create')"
+            :create-label="t('admin.users.create_btn', t({ pl: 'Utwórz użytkownika', en: 'Create user', de: 'Benutzer erstellen', fr: 'Créer un utilisateur' }))"
             persistence-key="users"
             ref="tableRef"
             @delete-confirmed="deleteUser"

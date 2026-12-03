@@ -144,7 +144,7 @@ const deleteTranslation = (item) => {
 
             <template #header-actions>
                 <button @click="showAddModal = true" class="btn btn-primary shadow-lg shadow-primary/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-                    <PhPlus weight="bold" class="w-3 h-3 mr-1" /> {{ t('admin.translations.create', 'Create') }}
+                    <PhPlus weight="bold" class="w-3 h-3 mr-1" /> {{ t({ pl: 'Utwórz tłumaczenie', en: 'Create translation', de: 'Übersetzung erstellen', fr: 'Créer une traduction' }) }}
                 </button>
             </template>
 

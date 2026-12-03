@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\User;
 use App\Services\AdminSearch\AdminSearchManager;
 use App\Services\AdminSearch\AdminSearchProvider;
 use App\Services\AdminSearch\AdminSearchResult;
@@ -18,7 +19,7 @@ class AdminSearchManagerTest extends TestCase
                 return 'pages';
             }
 
-            public function search(string $query, int $limit = 5): array
+            public function search(User $user, string $query, int $limit = 5): array
             {
                 return [
                     new AdminSearchResult('page', 11, 'Page A', '/pages/11', null, 0.4),
@@ -33,7 +34,7 @@ class AdminSearchManagerTest extends TestCase
                 return 'posts';
             }
 
-            public function search(string $query, int $limit = 5): array
+            public function search(User $user, string $query, int $limit = 5): array
             {
                 return [
                     new AdminSearchResult('post', 22, 'Post B', '/posts/22', null, 0.9),
@@ -42,7 +43,7 @@ class AdminSearchManagerTest extends TestCase
         };
 
         $manager = new AdminSearchManager([$providerA, $providerB]);
-        $results = $manager->search('test');
+        $results = $manager->search(new User, 'test');
 
         $this->assertCount(2, $results);
         $this->assertSame('post', $results[0]['type']);

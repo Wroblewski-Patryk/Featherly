@@ -249,7 +249,10 @@ watch(() => form.title[currentLocale.value], (newVal) => {
         >
             <template #header-actions>
                 <button @click="openCreate" class="btn btn-primary shadow-lg shadow-primary/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-                    <PhPlus weight="bold" class="w-3 h-3 mr-1" /> {{ t('admin.common.create', 'Create') }}
+                    <PhPlus weight="bold" class="w-3 h-3 mr-1" />
+                    {{ currentType === 'tag'
+                        ? t({ pl: 'Utwórz tag', en: 'Create tag', de: 'Schlagwort erstellen', fr: 'Créer une étiquette' })
+                        : t({ pl: 'Utwórz kategorię', en: 'Create category', de: 'Kategorie erstellen', fr: 'Créer une catégorie' }) }}
                 </button>
             </template>
 

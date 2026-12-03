@@ -144,7 +144,7 @@ function deleteLanguage(item) {
         >
             <template #header-actions>
                 <button @click="openCreate" class="btn btn-primary shadow-lg shadow-primary/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-                    <PhPlus weight="bold" class="w-3 h-3 mr-1" /> {{ t('admin.common.create', 'Create') }}
+                    <PhPlus weight="bold" class="w-3 h-3 mr-1" /> {{ t({ pl: 'Utwórz język', en: 'Create language', de: 'Sprache erstellen', fr: 'Créer une langue' }) }}
                 </button>
             </template>
 

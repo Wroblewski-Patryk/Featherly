@@ -1,7 +1,7 @@
 <script setup>
 import { ref, markRaw, computed } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { PhPencilSimple, PhTrash, PhHouse, PhTextbox, PhEye, PhCircle, PhClock, PhCheckCircle, PhFileText, PhArchive } from '@phosphor-icons/vue';
+import { PhPencilSimple, PhTrash, PhHouse, PhTextbox, PhArrowSquareOut, PhCircle, PhClock, PhCheckCircle, PhFileText, PhArchive } from '@phosphor-icons/vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import ResourceTable from '@/features/admin/shared/components/ResourceTable.vue';
 import { useTranslations } from '@/Composables/useTranslations';
@@ -85,9 +85,9 @@ function deleteFormItem(item) {
 
             <template #cell-actions="{ item }">
                 <div class="flex justify-end gap-2">
-                    <Link :href="`/${activeLocale}/forms/${item.id}/preview`" target="_blank" class="btn btn-sm btn-ghost btn-square hover:bg-info/10 hover:text-info transition-all" :title="t('admin.common.preview', 'Preview')">
-                        <PhEye weight="bold" class="w-4 h-4" />
-                    </Link>
+                    <a :href="`/${activeLocale}/forms/${item.id}/preview`" target="_blank" rel="noopener" class="btn btn-sm btn-ghost btn-square hover:bg-info/10 hover:text-info transition-all" :title="t({ pl: 'Otwórz podgląd w nowej karcie', en: 'Open preview in a new tab', de: 'Vorschau in neuem Tab öffnen', fr: 'Ouvrir l’aperçu dans un nouvel onglet' })" :aria-label="t({ pl: 'Otwórz podgląd w nowej karcie', en: 'Open preview in a new tab', de: 'Vorschau in neuem Tab öffnen', fr: 'Ouvrir l’aperçu dans un nouvel onglet' })">
+                        <PhArrowSquareOut class="size-4" aria-hidden="true" />
+                    </a>
                     <Link :href="route('admin.forms.edit', item.id)" class="btn btn-sm btn-ghost btn-square hover:bg-primary/10 hover:text-primary transition-all" :title="t('admin.common.edit', 'Edit')">
                         <PhPencilSimple weight="regular" class="w-4 h-4" />
                     </Link>
