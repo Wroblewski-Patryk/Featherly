@@ -172,6 +172,12 @@ class PageController extends Controller
         $pageData['slug'] = $page->slug;
 
         $templates = $this->resolveTemplates($page);
+        if ($page->status === 'published' && !in_array((int) $page->id, array_map(
+            static fn (string $key): int => (int) ($settings[$key] ?? 0),
+            ['coming_soon_page_id', 'maintenance_page_id', 'page_404_id', 'page_500_id', 'page_503_id'],
+        ), true)) {
+            request()->attributes->set(\App\Services\SiteStatistics::PAGE_ATTRIBUTE, true);
+        }
 
         return Inertia::render($component, [
             'page' => $pageData,

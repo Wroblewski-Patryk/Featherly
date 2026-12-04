@@ -38,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\RequestCorrelationIdMiddleware::class,
             \App\Http\Middleware\ResponseBudgetMiddleware::class,
             \App\Http\Middleware\EnsureApplicationInstalled::class,
+            \App\Http\Middleware\MeasureSiteView::class,
         ], append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);

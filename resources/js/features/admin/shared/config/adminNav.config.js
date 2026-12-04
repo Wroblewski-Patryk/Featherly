@@ -1,7 +1,7 @@
 import { 
     PhFileText, PhFeather, PhCards, PhTextbox, PhPaintRoller, 
     PhCube, PhLayout, PhImageSquare, PhGlobe, PhGearSix, 
-    PhUsers, PhTag, PhHash, PhList, PhPlus, PhPalette, PhTextT, PhTextH, PhSelectionAll, PhMagicWand, PhCardsThree, PhCalendarBlank
+    PhUsers, PhTag, PhHash, PhList, PhPlus, PhPalette, PhTextT, PhTextH, PhSelectionAll, PhMagicWand, PhCardsThree, PhCalendarBlank, PhChartBar
 } from '@phosphor-icons/vue';
 
 export const navigation = (t) => [
@@ -173,6 +173,14 @@ export const navigation = (t) => [
                     { label: t('admin.common.add', 'Add New'), route: 'admin.users.create', active: '/admin/users/create', icon: PhPlus },
                     { label: t('admin.menu.roles', 'Roles'), route: 'admin.roles.index', active: '/admin/roles', icon: PhCardsThree }
                 ]
+            },
+            {
+                label: t({ en: 'Statistics', pl: 'Statystyki', de: 'Statistiken', fr: 'Statistiques' }),
+                permission: 'can_manage_settings',
+                icon: PhChartBar,
+                route: 'admin.statistics.index',
+                active: '/admin/statistics',
+                color: 'info',
             },
             {
                 label: t('admin.menu.settings', 'Settings'),

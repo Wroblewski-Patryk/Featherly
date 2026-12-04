@@ -26,8 +26,8 @@ class PostController extends Controller
 
         try {
             $post = Post::where(function($query) use ($locale, $fallbackLocale, $slug) {
-                $query->whereRaw("json_unquote(json_extract(slug, '$.$locale')) = ?", [$slug])
-                      ->orWhereRaw("json_unquote(json_extract(slug, '$.$fallbackLocale')) = ?", [$slug]);
+                $query->where("slug->{$locale}", $slug)
+                      ->orWhere("slug->{$fallbackLocale}", $slug);
             })->first();
 
             if (!$post || ($post->status === 'draft' && !$isAdmin)) {
@@ -55,6 +55,9 @@ class PostController extends Controller
 
             $templates = $this->resolveTemplates();
             
+            if ($post->status === 'published') {
+                request()->attributes->set(\App\Services\SiteStatistics::PAGE_ATTRIBUTE, true);
+            }
             return Inertia::render('Blog/Show', [
                 'post' => $postData,
                 'header' => $templates['header'] ? ['content' => $contentService->resolveReferences($templates['header']->content ?: [])] : null,

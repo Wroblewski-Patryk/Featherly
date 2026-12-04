@@ -60,6 +60,13 @@ Route::middleware('permission:manage-content')->group(function () {
 
 // System Section (Admin Only)
 Route::middleware('permission:manage-settings')->group(function () {
+    Route::get('statistics', [\App\Http\Controllers\Admin\SiteStatisticsController::class, 'index'])->name('statistics.index');
+    Route::patch('statistics', [\App\Http\Controllers\Admin\SiteStatisticsController::class, 'store'])->name('statistics.store');
+    Route::get('statistics/ga4', [\App\Http\Controllers\Admin\Ga4ReportController::class, 'index'])->name('statistics.ga4');
+    Route::patch('statistics/ga4', [\App\Http\Controllers\Admin\Ga4ReportController::class, 'store'])->name('statistics.ga4.store');
+    Route::delete('statistics/ga4', [\App\Http\Controllers\Admin\Ga4ReportController::class, 'destroy'])->name('statistics.ga4.destroy');
+    Route::get('statistics/ga4/report', [\App\Http\Controllers\Admin\Ga4ReportController::class, 'report'])
+        ->middleware('throttle:10,1')->name('statistics.ga4.report');
     Route::resource('translations', \App\Http\Controllers\Admin\TranslationController::class)->except(['show']);
     Route::resource('languages', \App\Http\Controllers\Admin\LanguageController::class)->except(['show']);
     Route::resource('forms', \App\Http\Controllers\Admin\FormController::class)->except(['show']);

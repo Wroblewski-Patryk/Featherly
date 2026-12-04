@@ -32,8 +32,8 @@ class ProjectController extends Controller
                     ->where('type', 'category')
                     ->orderBy('order')])
                 ->where(function ($query) use ($locale, $fallbackLocale, $slug) {
-                    $query->whereRaw("json_unquote(json_extract(slug, '$.$locale')) = ?", [$slug])
-                        ->orWhereRaw("json_unquote(json_extract(slug, '$.$fallbackLocale')) = ?", [$slug]);
+                    $query->where("slug->{$locale}", $slug)
+                        ->orWhere("slug->{$fallbackLocale}", $slug);
                 })
                 ->first();
 
@@ -60,6 +60,9 @@ class ProjectController extends Controller
 
             $templates = $this->resolveTemplates();
 
+            if ($project->status === 'published') {
+                request()->attributes->set(\App\Services\SiteStatistics::PAGE_ATTRIBUTE, true);
+            }
             return Inertia::render('Public/Project', [
                 'project' => $projectData,
                 'header' => $templates['header'] ? ['content' => $contentService->resolveReferences($templates['header']->content ?: [])] : null,

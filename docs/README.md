@@ -77,6 +77,7 @@
 - `operations/coolify-vps-deployment-contract.md`
 - `operations/post-release-monitoring.md`
 - `operations/operator-handbook.md`
+- `operations/site-statistics.md`
 
 ## Security
 - `security/security-and-risk.md`
